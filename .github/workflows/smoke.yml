@@ -44,3 +44,60 @@ jobs:
             echo "::error::Locators and HTTP calls belong in resources/, not in tests/."
             exit 1
           fi
+
+  smoke:
+    name: Smoke tests (Chromium, headless)
+    needs: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Optional repository secrets. When unset, config/test.py falls back to the
+      # public demo credentials published by the systems under test.
+      SAUCE_PASSWORD: ${{ secrets.SAUCE_PASSWORD }}
+      BOOKER_USERNAME: ${{ secrets.BOOKER_USERNAME }}
+      BOOKER_PASSWORD: ${{ secrets.BOOKER_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install dependencies and Playwright Chromium
+        run: |
+          pip install -r requirements.txt
+          rfbrowser init --with-deps chromium
+
+      - name: Run smoke suite
+        run: >
+          robot
+          -V config/test.py
+          --include smoke
+          --exclude known-bug
+          --outputdir results
+          tests
+
+      - name: Write job summary
+        if: ${{ !cancelled() }}
+        run: |
+          python - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          from robot.api import ExecutionResult
+          stats = ExecutionResult("results/output.xml").statistics.total
+          print("### Smoke results")
+          print("| Passed | Failed | Skipped |")
+          print("|---|---|---|")
+          print(f"| {stats.passed} | {stats.failed} | {stats.skipped} |")
+          EOF
+
+      - name: Upload results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: smoke-results-${{ github.run_number }}
+          path: results/
+          retention-days: 14
