@@ -1,0 +1,59 @@
+*** Settings ***
+Documentation     Shopping cart: adding and removing products, the cart badge count
+...               and the cart contents.
+
+Resource          ../../resources/common.resource
+
+Suite Setup       Start Browser Session
+Suite Teardown    End Browser Session
+Test Setup        Open Shop As    ${STANDARD_USER}
+Test Teardown     Close Test Context
+
+Test Tags         ui    cart    regression
+
+
+*** Variables ***
+${BACKPACK}      Sauce Labs Backpack
+${BIKE_LIGHT}    Sauce Labs Bike Light
+${ONESIE}        Sauce Labs Onesie
+
+
+*** Test Cases ***
+Adding A Product Shows It On The Cart Badge
+    [Documentation]    UI-CART-001. After adding one product the cart icon shows 1.
+    [Tags]    smoke
+    Cart Badge Should Not Be Shown
+    Add Product To Cart    ${BACKPACK}
+    Cart Badge Should Show    1
+
+Cart Badge Counts Every Added Product
+    [Documentation]    UI-CART-002. The cart icon counts each product added.
+    Add Products To Cart    ${BACKPACK}    ${BIKE_LIGHT}    ${ONESIE}
+    Cart Badge Should Show    3
+
+Removing A Product Lowers The Cart Badge
+    [Documentation]    UI-CART-003. Removing a product from the catalogue page lowers the count by one.
+    Add Products To Cart    ${BACKPACK}    ${BIKE_LIGHT}
+    Remove Product From Catalogue Page    ${BACKPACK}
+    Cart Badge Should Show    1
+
+Removing The Last Product Hides The Cart Badge
+    [Documentation]    UI-CART-004. An empty cart shows no number on the cart icon.
+    Add Product To Cart    ${BACKPACK}
+    Remove Product From Catalogue Page    ${BACKPACK}
+    Cart Badge Should Not Be Shown
+
+Cart Lists Exactly The Products That Were Added
+    [Documentation]    UI-CART-005. The cart page holds the added products and nothing else.
+    [Tags]    smoke
+    Add Products To Cart    ${BACKPACK}    ${ONESIE}
+    Open Cart
+    Cart Should Contain Exactly    ${BACKPACK}    ${ONESIE}
+
+Product Can Be Removed On The Cart Page
+    [Documentation]    UI-CART-006. Removing a product on the cart page updates both the list and the badge.
+    Add Products To Cart    ${BACKPACK}    ${BIKE_LIGHT}
+    Open Cart
+    Remove Product From Cart Page    ${BIKE_LIGHT}
+    Cart Should Contain Exactly    ${BACKPACK}
+    Cart Badge Should Show    1
