@@ -66,3 +66,11 @@ Duration Should Be Below
     [Arguments]    ${seconds}    ${limit}
     Should Be True    ${seconds} < ${limit}
     ...    msg=Took ${seconds}s, expected under ${limit}s.
+
+List Should Be Sorted
+    [Documentation]    Fails unless ``values`` are in ``ascending`` or ``descending`` order.
+    [Arguments]    ${values}    ${order}
+    Should Contain Any    ${order}    ascending    descending
+    ${expected}=    Evaluate    sorted($values, reverse=$order == 'descending')
+    Lists Should Be Equal    ${values}    ${expected}
+    ...    msg=Values are not in ${order} order.    values=${FALSE}
