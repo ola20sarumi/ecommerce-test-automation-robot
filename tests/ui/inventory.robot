@@ -1,0 +1,49 @@
+*** Settings ***
+Documentation     Product catalogue: product listing, the four sort options and the
+...               catalogue defects of problem_user.
+...
+...               Sort tests read the displayed names/prices and compare them with a
+...               correctly sorted copy, so they prove the order, not just the dropdown.
+
+Resource          ../../resources/common.resource
+
+Suite Setup       Start Browser Session
+Suite Teardown    End Browser Session
+Test Setup        Open Shop As    ${STANDARD_USER}
+Test Teardown     Close Test Context
+
+Test Tags         ui    inventory    regression
+
+
+*** Test Cases ***
+Catalogue Lists All Products
+    [Documentation]    UI-INV-001. The catalogue shows all six products on offer.
+    [Tags]    smoke
+    Product Count Should Be    6
+
+Products Can Be Sorted By Name From A To Z
+    [Documentation]    UI-INV-002. A-Z is the default order, so the test sorts Z-A first to prove that
+    ...    choosing A-Z really re-orders the list.
+    Sort Products By    Name (Z to A)
+    Sort Products By    Name (A to Z)
+    Product Names Should Be Sorted    ascending
+
+Products Can Be Sorted By Name From Z To A
+    [Documentation]    UI-INV-003. Choosing Z-A lists products in reverse alphabetical order.
+    [Tags]    smoke
+    Sort Products By    Name (Z to A)
+    Product Names Should Be Sorted    descending
+
+Products Can Be Sorted By Price From Low To High
+    [Documentation]    UI-INV-004. Choosing low-to-high lists the cheapest product first.
+    Sort Products By    Price (low to high)
+    Product Prices Should Be Sorted    ascending
+
+Products Can Be Sorted By Price From High To Low
+    [Documentation]    UI-INV-005. Choosing high-to-low lists the most expensive product first.
+    Sort Products By    Price (high to low)
+    Product Prices Should Be Sorted    descending
+
+Every Product Shows Its Own Image
+    [Documentation]    UI-INV-006. Each product in the catalogue has a different product photo.
+    Every Product Should Have A Unique Image
