@@ -1,0 +1,46 @@
+name: Smoke
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  PYTHON_VERSION: "3.12"
+  NODE_VERSION: "22"
+
+jobs:
+  lint:
+    name: Lint and format check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Robocop lint
+        run: robocop check
+
+      - name: Robocop format check
+        run: robocop format --check --diff
+
+      - name: Test files contain no locators or raw HTTP calls
+        run: |
+          if grep -rnE 'data-test|css=|xpath=|\bid=|On Session|https?://' tests/; then
+            echo "::error::Locators and HTTP calls belong in resources/, not in tests/."
+            exit 1
+          fi
