@@ -1,0 +1,10 @@
+.git
+.github
+.venv
+venv
+results
+**/__pycache__
+**/*.pyc
+.pabotsuitenames
+*.log
+docs
