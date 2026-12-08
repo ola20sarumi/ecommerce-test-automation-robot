@@ -58,6 +58,38 @@ Booking Can Be Deleted
     ${response}=    Try To Get Booking    ${booking_id}
     Response Status Should Be    ${response}    404
 
+Update Without Auth Token Is Forbidden
+    [Documentation]    API-BOOK-007. PUT without a token is refused with 403 and the booking is unchanged.
+    [Tags]    negative
+    ${booking_id}    ${original}=    Create Random Booking
+    ${replacement}=    Generate Booking Payload
+    ${response}=    Try To Replace Booking    ${booking_id}    ${replacement}
+    Response Status Should Be    ${response}    403
+    ${stored}=    Get Booking    ${booking_id}
+    Booking Should Match    ${stored}    ${original}
+
+Update With Invalid Auth Token Is Forbidden
+    [Documentation]    API-BOOK-008. PUT with a made-up token is refused with 403.
+    [Tags]    negative
+    ${booking_id}    ${original}=    Create Random Booking
+    ${response}=    Try To Replace Booking    ${booking_id}    ${original}    token=invalid-token
+    Response Status Should Be    ${response}    403
+
+Delete Without Auth Token Is Forbidden
+    [Documentation]    API-BOOK-009. DELETE without a token is refused with 403 and the booking still exists.
+    [Tags]    negative
+    ${booking_id}    ${original}=    Create Random Booking
+    ${response}=    Try To Delete Booking    ${booking_id}
+    Response Status Should Be    ${response}    403
+    ${stored}=    Get Booking    ${booking_id}
+    Booking Should Match    ${stored}    ${original}
+
+Non-Existent Booking Is Not Found
+    [Documentation]    API-BOOK-010. Reading a booking id that does not exist returns 404.
+    [Tags]    negative
+    ${response}=    Try To Get Booking    ${NON_EXISTENT_BOOKING_ID}
+    Response Status Should Be    ${response}    404
+
 Health Check Responds
     [Documentation]    API-HEALTH-001. The API health check answers 201 Created (restful-booker convention).
     [Tags]    smoke
@@ -73,3 +105,28 @@ Bookings Can Be Filtered By Name
     ${booking_id}    ${payload}=    Create Random Booking
     ${entries}=    Get Booking Ids    firstname=${payload}[firstname]    lastname=${payload}[lastname]
     Booking Id List Should Contain    ${entries}    ${booking_id}
+
+Partial Update Without Auth Token Is Forbidden
+    [Documentation]    API-BOOK-013. PATCH without a token is refused with 403 and the booking is unchanged.
+    [Tags]    negative
+    ${booking_id}    ${original}=    Create Random Booking
+    ${changes}=    Generate Partial Booking Update
+    ${response}=    Try To Partially Update Booking    ${booking_id}    ${changes}
+    Response Status Should Be    ${response}    403
+    ${stored}=    Get Booking    ${booking_id}
+    Booking Should Match    ${stored}    ${original}
+
+Delete With Invalid Auth Token Is Forbidden
+    [Documentation]    API-BOOK-014. DELETE with a made-up token is refused with 403.
+    [Tags]    negative
+    ${booking_id}    ${_}=    Create Random Booking
+    ${response}=    Try To Delete Booking    ${booking_id}    token=invalid-token
+    Response Status Should Be    ${response}    403
+
+Updating A Non-Existent Booking Is Not Found
+    [Documentation]    API-BOOK-015. KNOWN BUG (BUG-008): PUT on an id that does not exist should answer 404,
+    ...    but restful-booker answers 405 Method Not Allowed.
+    [Tags]    negative    known-bug
+    ${replacement}=    Generate Booking Payload
+    ${response}=    Try To Replace Booking    ${NON_EXISTENT_BOOKING_ID}    ${replacement}    token=${AUTH_TOKEN}
+    Response Status Should Be    ${response}    404
