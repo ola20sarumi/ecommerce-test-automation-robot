@@ -1,5 +1,6 @@
 robotframework==7.5.1
 robotframework-browser==21.1.0
 robotframework-requests==0.9.7
+robotframework-datadriver==1.12.0
 robotframework-robocop==9.5.0
 Faker==40.69.0

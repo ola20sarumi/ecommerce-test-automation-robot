@@ -1,0 +1,8 @@
+*** Test Cases ***,${username},${password},${expected_error},[Documentation]
+Empty Username Is Rejected,,${SAUCE_PASSWORD},Epic sadface: Username is required,UI-LOGIN-101. Submitting without a username shows a required-field error.
+Empty Password Is Rejected,${STANDARD_USER},,Epic sadface: Password is required,UI-LOGIN-102. Submitting without a password shows a required-field error.
+Empty Credentials Are Rejected,,,Epic sadface: Username is required,UI-LOGIN-103. An empty form is rejected and the first missing field is reported.
+Wrong Password Is Rejected,${STANDARD_USER},not_the_password,Epic sadface: Username and password do not match any user in this service,UI-LOGIN-104. A valid user with the wrong password cannot log in.
+Unknown User Is Rejected,unknown_user,${SAUCE_PASSWORD},Epic sadface: Username and password do not match any user in this service,UI-LOGIN-105. An account that does not exist cannot log in.
+Username Is Case Sensitive,STANDARD_USER,${SAUCE_PASSWORD},Epic sadface: Username and password do not match any user in this service,UI-LOGIN-106. Usernames must match exactly; upper case is a different user.
+SQL Injection Attempt Is Rejected,' OR '1'='1,${SAUCE_PASSWORD},Epic sadface: Username and password do not match any user in this service,UI-LOGIN-107. A classic SQL injection string is treated as an ordinary wrong username.
