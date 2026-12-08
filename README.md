@@ -1,15 +1,13 @@
 # ecommerce-test-automation-robot
 
-[![Smoke](https://github.com/OWNER/ecommerce-test-automation-robot/actions/workflows/smoke.yml/badge.svg)](https://github.com/OWNER/ecommerce-test-automation-robot/actions/workflows/smoke.yml)
-[![Regression](https://github.com/OWNER/ecommerce-test-automation-robot/actions/workflows/regression.yml/badge.svg)](https://github.com/OWNER/ecommerce-test-automation-robot/actions/workflows/regression.yml)
-[![Latest report](https://img.shields.io/badge/report-GitHub%20Pages-blue)](https://OWNER.github.io/ecommerce-test-automation-robot/)
+[![Smoke](https://github.com/ola20sarumi/ecommerce-test-automation-robot/actions/workflows/smoke.yml/badge.svg)](https://github.com/ola20sarumi/ecommerce-test-automation-robot/actions/workflows/smoke.yml)
+[![Regression](https://github.com/ola20sarumi/ecommerce-test-automation-robot/actions/workflows/regression.yml/badge.svg)](https://github.com/ola20sarumi/ecommerce-test-automation-robot/actions/workflows/regression.yml)
+[![Latest report](https://img.shields.io/badge/report-GitHub%20Pages-blue)](https://ola20sarumi.github.io/ecommerce-test-automation-robot/)
 ![Robot Framework](https://img.shields.io/badge/Robot%20Framework-7.5-00c0b5?logo=robotframework&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3.11%2B-3776ab?logo=python&logoColor=white)
 ![Playwright](https://img.shields.io/badge/Browser%20library-Playwright-2ead33?logo=playwright&logoColor=white)
 ![Robocop](https://img.shields.io/badge/lint%20%26%20format-Robocop-orange)
 ![Docker](https://img.shields.io/badge/Docker-ready-2496ed?logo=docker&logoColor=white)
-
-> Replace `OWNER` with your GitHub user name after pushing the repository.
 
 UI and API test automation framework built with **Robot Framework**. It tests an e-commerce web shop ([SauceDemo](https://www.saucedemo.com)) through the browser and a booking REST service ([restful-booker](https://restful-booker.herokuapp.com)) through its API.
 
@@ -154,7 +152,7 @@ ecommerce-test-automation-robot/
 Prerequisites: **Python 3.11+**, **Node.js 18+** (needed by the Browser library), Git.
 
 ```bash
-git clone https://github.com/OWNER/ecommerce-test-automation-robot.git
+git clone https://github.com/ola20sarumi/ecommerce-test-automation-robot.git
 cd ecommerce-test-automation-robot
 
 python -m venv .venv
@@ -383,7 +381,6 @@ Pabot splits by **suite**: 8 suites, so the longest suite caps the speed-up. Spl
 **One-time setup after pushing:**
 1. *Settings → Pages → Source: GitHub Actions* (required for the report site).
 2. Optional: *Settings → Secrets and variables → Actions* → add `SAUCE_PASSWORD`, `BOOKER_USERNAME`, `BOOKER_PASSWORD`. Without them the public demo defaults are used.
-3. Replace `OWNER` in the badge URLs at the top of this README.
 
 ---
 

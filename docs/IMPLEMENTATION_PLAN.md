@@ -432,7 +432,7 @@ Each phase ends with a green local run and green CI before the next starts. Comm
 | Q3 | **Decided:** Robocop 6+ `format` replaces Robotidy (ADR-006). | — |
 | Q4 | **Decided:** CI and Docker 3.12, local 3.14. | — |
 | Q5 | **Decided:** `booking_validation.robot` added; API 34 vs UI 31 tests. | — |
-| Q6 | **Open:** GitHub owner for badge and Pages URLs. | Placeholder `OWNER` until provided |
+| Q6 | **Decided:** GitHub owner `ola20sarumi`. | — |
 | A1 | *Assumption:* the public demo credentials can appear as code defaults because the systems under test publish them; real values come from env vars or GitHub Secrets. | — |
 | A2 | *Assumption:* the nightly run may make about 150 requests per night against restful-booker, which is a free public practice API. | — |
 | A3 | *Assumption:* Chromium only on push/PR. Firefox and WebKit run only on manual dispatch. | — |
