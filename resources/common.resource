@@ -10,6 +10,7 @@ Library          Browser
 Resource         pages/LoginPage.resource
 Resource         pages/InventoryPage.resource
 Resource         pages/CartPage.resource
+Resource         pages/CheckoutPage.resource
 
 
 *** Variables ***
