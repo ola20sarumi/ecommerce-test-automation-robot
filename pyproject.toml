@@ -1,0 +1,25 @@
+[project]
+name = "ecommerce-test-automation-robot"
+version = "1.0.0"
+description = "Robot Framework UI + API test automation portfolio project (SauceDemo, restful-booker)"
+requires-python = ">=3.11"
+
+# Robocop 6+ is both the linter (`robocop check`) and the formatter (`robocop format`).
+# It replaces the standalone Robotidy tool, which has been merged into Robocop.
+[tool.robocop]
+exclude = ["results", ".venv"]
+
+[tool.robocop.lint]
+extend-select = ["sleep-keyword-used"]
+configure = [
+    "line-too-long.line_length=120",
+    "too-many-calls-in-test-case.max_calls=10",
+    "missing-doc-keyword.severity=E",
+    "missing-doc-test-case.severity=E",
+    "missing-doc-suite.severity=E",
+    "missing-doc-resource-file.severity=E",
+    "sleep-keyword-used.severity=E",
+]
+
+[tool.robocop.format]
+configure = ["SplitTooLongLine.line_length=120"]
