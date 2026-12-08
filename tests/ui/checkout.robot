@@ -52,6 +52,15 @@ Checkout Requires All Customer Details
     Jane    ${EMPTY}    SW1A 1AA    Error: Last Name is required
     Jane    Smith    ${EMPTY}    Error: Postal Code is required
 
+Problem User Can Enter Their Last Name At Checkout
+    [Documentation]    UI-CHK-901. KNOWN BUG (BUG-004): for problem_user typing in the Last Name field changes the
+    ...    First Name field instead, so checkout cannot continue.
+    [Tags]    known-bug
+    [Setup]    Open Checkout With One Product    ${PROBLEM_USER}
+    ${customer}=    Generate Checkout Customer
+    Enter Customer    ${customer}
+    Customer Form Should Contain    ${customer}
+
 
 *** Keywords ***
 Open Checkout With One Product

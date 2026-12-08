@@ -57,3 +57,11 @@ Product Can Be Removed On The Cart Page
     Remove Product From Cart Page    ${BIKE_LIGHT}
     Cart Should Contain Exactly    ${BACKPACK}
     Cart Badge Should Show    1
+
+Problem User Can Add Every Product To The Cart
+    [Documentation]    UI-CART-901. KNOWN BUG (BUG-003): for problem_user some "Add to cart" buttons do nothing,
+    ...    so the cart ends up with fewer products than were added.
+    [Tags]    known-bug
+    [Setup]    Open Shop As    ${PROBLEM_USER}
+    Add Every Product To Cart
+    Cart Badge Should Show    6
