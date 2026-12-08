@@ -142,6 +142,16 @@ Try To Get Booking
     ${response}=    GET On Session    ${API_SESSION}    /booking/${booking_id}    expected_status=any
     RETURN    ${response}
 
+Try To Create Booking
+    [Documentation]    Calls ``POST /booking`` without asserting the status; returns the response.
+    ...    A booking that is created anyway is recorded for clean-up.
+    [Arguments]    ${payload}
+    ${response}=    POST On Session    ${API_SESSION}    /booking    json=${payload}    expected_status=any
+    IF    ${response.status_code} == 200
+        Append To List    ${CREATED_BOOKING_IDS}    ${response.json()}[bookingid]
+    END
+    RETURN    ${response}
+
 Try To Partially Update Booking
     [Documentation]    Calls ``PATCH /booking/{id}`` with an optional token, without asserting the status.
     [Arguments]    ${booking_id}    ${changes}    ${token}=${NONE}

@@ -51,6 +51,31 @@ class DataGenerator:
             "additionalneeds": self._faker.random_element(ADDITIONAL_NEEDS),
         }
 
+    @keyword
+    def generate_booking_payload_with(self, field: str, value):
+        """Returns a valid booking payload with one field changed, for validation tests.
+
+        ``field`` is a dotted path such as ``totalprice`` or ``bookingdates.checkin``.
+        ``value`` is the new value, or one of two markers:
+
+        - ``<missing>``: remove the field entirely
+        - ``<before-checkin>``: set the date to one day before the check-in date
+        """
+        payload = self.generate_booking_payload()
+        *parents, name = field.split(".")
+        target = payload
+        for parent in parents:
+            target = target[parent]
+        if name not in target:
+            raise ValueError(f"Unknown booking field '{field}'.")
+        if value == "<missing>":
+            del target[name]
+        elif value == "<before-checkin>":
+            checkin = date.fromisoformat(payload["bookingdates"]["checkin"])
+            target[name] = (checkin - timedelta(days=1)).isoformat()
+        else:
+            target[name] = value
+        return payload
 
     @keyword
     def generate_partial_booking_update(self) -> dict:
