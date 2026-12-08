@@ -1,8 +1,404 @@
 # ecommerce-test-automation-robot
 
 [![Smoke](https://github.com/OWNER/ecommerce-test-automation-robot/actions/workflows/smoke.yml/badge.svg)](https://github.com/OWNER/ecommerce-test-automation-robot/actions/workflows/smoke.yml)
+[![Regression](https://github.com/OWNER/ecommerce-test-automation-robot/actions/workflows/regression.yml/badge.svg)](https://github.com/OWNER/ecommerce-test-automation-robot/actions/workflows/regression.yml)
+[![Latest report](https://img.shields.io/badge/report-GitHub%20Pages-blue)](https://OWNER.github.io/ecommerce-test-automation-robot/)
+![Robot Framework](https://img.shields.io/badge/Robot%20Framework-7.5-00c0b5?logo=robotframework&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.11%2B-3776ab?logo=python&logoColor=white)
+![Playwright](https://img.shields.io/badge/Browser%20library-Playwright-2ead33?logo=playwright&logoColor=white)
+![Robocop](https://img.shields.io/badge/lint%20%26%20format-Robocop-orange)
+![Docker](https://img.shields.io/badge/Docker-ready-2496ed?logo=docker&logoColor=white)
 
-Robot Framework UI + API test automation project for SauceDemo and restful-booker.
+> Replace `OWNER` with your GitHub user name after pushing the repository.
 
-Work in progress. See [`docs/TEST_PLAN.md`](docs/TEST_PLAN.md) and
-[`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md).
+UI and API test automation framework built with **Robot Framework**. It tests an e-commerce web shop ([SauceDemo](https://www.saucedemo.com)) through the browser and a booking REST service ([restful-booker](https://restful-booker.herokuapp.com)) through its API.
+
+**65 automated tests** (31 UI, 34 API) · **13 smoke tests in ~15 s** · **8 defects found and documented** · lint-clean · runs in parallel, in Docker and in GitHub Actions.
+
+---
+
+## Contents
+
+- [What this project demonstrates](#what-this-project-demonstrates)
+- [Test strategy](#test-strategy)
+- [Tech stack](#tech-stack)
+- [Project structure](#project-structure)
+- [Getting started](#getting-started)
+- [How to run](#how-to-run)
+- [Bugs found](#bugs-found)
+- [Execution time: sequential vs parallel](#execution-time-sequential-vs-parallel)
+- [CI/CD](#cicd)
+- [Code quality](#code-quality)
+
+---
+
+## What this project demonstrates
+
+| Skill | Where to look |
+|---|---|
+| **Test planning** (ISO/IEC/IEEE 29119-3 test plan, risk-based prioritisation, test design techniques) | [`docs/TEST_PLAN.md`](docs/TEST_PLAN.md) |
+| **Framework design** (layered architecture, Page Object pattern, decision records) | [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md), `resources/` |
+| **Readable tests**: business language only, no locators or HTTP calls in test files (checked in CI) | `tests/` |
+| **UI automation** with Playwright: auto-waiting, a fresh browser context per test, screenshots on failure | `resources/common.resource`, `resources/pages/` |
+| **API testing**: CRUD, auth, status codes, field types, partial updates, clean-up of test data | `resources/api/BookingApi.resource`, `tests/api/` |
+| **Data-driven testing**: CSV → one reported test per row (DataDriver) | `data/*.csv`, `tests/ui/invalid_login.robot`, `tests/api/booking_validation.robot` |
+| **Custom Python keyword library** (Faker, reproducible with a seed) | `libraries/DataGenerator.py` |
+| **Computed test oracles**: sorting compared with a sorted copy; totals recalculated from catalogue prices | `InventoryPage.resource`, `CheckoutPage.resource` |
+| **Defect detection and reporting** | [Bugs found](#bugs-found) |
+| **Parallel execution, CI/CD, Docker** | Pabot, `.github/workflows/`, `Dockerfile` |
+| **Clean code**: Robocop lint and format gate | `pyproject.toml` |
+
+---
+
+## Test strategy
+
+The full strategy is in [`docs/TEST_PLAN.md`](docs/TEST_PLAN.md). This is the short version.
+
+### What is tested, and why
+
+| Area | Tests | Why it matters |
+|---|:-:|---|
+| Login (valid, locked-out, 7 invalid credential classes, slow login, logout) | 11 | Entry point to every journey; security relevance |
+| Product catalogue (listing, 4 sort orders, images) | 9 | Main discovery path; sorting has a precise oracle |
+| Cart (add, remove, badge, contents) | 7 | Revenue; state must stay consistent across pages |
+| Checkout (end-to-end, price / 8% tax / total, form validation) | 4 | **Highest risk: money.** Totals are recalculated, not hard-coded |
+| API auth (token, bad credentials) | 4 | Gate for every write operation |
+| API booking CRUD, authorisation (403), not found (404), list and filter | 16 | Core data contract: status codes, fields, types |
+| API input validation and boundary values (data-driven) | 14 | Negative and boundary coverage belongs at the cheapest layer |
+
+**Test pyramid.** API tests (34) outnumber UI tests (31). An API test runs in ~0.5 s against ~1.6 s for a UI test, and it has one source of flakiness (the network) instead of three. SauceDemo has no public API, so its business rules can only be checked through the UI. Those UI tests are kept to one per rule, and all combinatorial negative testing is done at API level.
+
+**Techniques used:** equivalence partitioning (credential and payload classes), boundary value analysis (price −1 / 0 / 1, cart badge 0 → 1 → 0, check-out before check-in), state transitions (checkout flow), decision table (token valid/invalid/missing × PUT/PATCH/DELETE), and error guessing (problem_user).
+
+### Out of scope
+
+| Not tested | Reason |
+|---|---|
+| Performance / load | Shared public demo services; load would be abusive and the results meaningless |
+| Security testing | Not authorised on third-party systems. One SQL-injection *input class* is kept as a functional negative test |
+| Visual regression, accessibility audit | Need separate tooling and baselines; candidates for a later phase |
+| Mobile layouts, `error_user` / `visual_user` | Not in the brief |
+| Cross-browser on every push | Firefox and WebKit run on manual dispatch, to keep feedback fast |
+
+### Tagging strategy
+
+| Tag | Meaning | Used by |
+|---|---|---|
+| `smoke` | Critical-path (P1) checks, ~15 s in total | Every push / PR |
+| `regression` | Every test in the full suite (set at suite level) | Nightly run |
+| `ui` / `api` | Layer; exactly one per test | Running one layer |
+| `negative` | Invalid input or unauthorised action | Reporting |
+| `known-bug` | Asserts the **correct** behaviour of a documented defect | Reported as **SKIP** with the real failure message (`--skiponfailure known-bug`); excluded from smoke |
+| `login`, `inventory`, `cart`, `checkout`, `auth`, `booking`, `validation` | Feature area | Running one area while developing |
+
+How known bugs are handled: a `known-bug` test fails for the documented reason, so the report shows it as *skipped*, with a screenshot for UI tests. The nightly build stays green for known issues, but turns red for any **new** failure. If a bug is fixed, its test passes, which flags that the tag should be removed.
+
+---
+
+## Tech stack
+
+| Tool | Purpose |
+|---|---|
+| [Robot Framework 7.5](https://robotframework.org) | Test framework |
+| Python 3.11+ (CI and Docker use 3.12) | Runtime and custom keyword library |
+| [Browser library](https://robotframework-browser.org) (Playwright) | UI automation, chosen over SeleniumLibrary for auto-waiting and cheap isolated contexts |
+| [RequestsLibrary](https://github.com/MarketSquare/robotframework-requests) | API testing |
+| [DataDriver](https://github.com/Snooz82/robotframework-datadriver) | CSV-driven test generation |
+| [Faker](https://faker.readthedocs.io) | Realistic test data (`libraries/DataGenerator.py`) |
+| [Pabot](https://pabot.org) | Parallel execution |
+| [Robocop](https://robocop.dev) 6+ | Linter **and** formatter. Robotidy has been merged into Robocop as `robocop format` |
+| GitHub Actions, GitHub Pages | CI and published reports |
+| Docker | Repeatable runtime |
+
+---
+
+## Project structure
+
+```
+ecommerce-test-automation-robot/
+├── tests/                         # WHAT is tested: business-language test cases only
+│   ├── ui/
+│   │   ├── login.robot            # valid, locked-out, slow login, logout
+│   │   ├── invalid_login.robot    # data-driven from data/invalid_logins.csv
+│   │   ├── inventory.robot        # listing, sorting, problem_user catalogue bugs
+│   │   ├── cart.robot             # add/remove, badge, contents
+│   │   └── checkout.robot         # end-to-end purchase, price/tax/total, validation
+│   └── api/
+│       ├── auth.robot             # token creation, bad credentials
+│       ├── booking_crud.robot     # create/get/PUT/PATCH/delete, 403s, 404s, list/filter
+│       └── booking_validation.robot  # data-driven from data/invalid_bookings.csv
+├── resources/                     # HOW it is tested: locators, endpoints, assertions
+│   ├── common.resource            # browser lifecycle, screenshot on failure, shared checks
+│   ├── pages/                     # Page Objects, one per screen
+│   │   ├── LoginPage.resource
+│   │   ├── InventoryPage.resource
+│   │   ├── CartPage.resource
+│   │   └── CheckoutPage.resource
+│   └── api/BookingApi.resource    # service object for restful-booker
+├── libraries/DataGenerator.py     # custom Python keywords using Faker
+├── data/                          # CSV inputs for data-driven suites
+├── config/                        # variable files: dev.py (local), test.py (CI/Docker)
+├── docs/                          # TEST_PLAN.md, IMPLEMENTATION_PLAN.md
+├── .github/workflows/             # smoke.yml (push/PR), regression.yml (nightly + manual)
+├── Dockerfile
+├── requirements.txt               # pinned dependencies
+└── pyproject.toml                 # Robocop lint + format configuration
+```
+
+**Layering rule:** `tests/` → `resources/` → libraries → system under test. Test files never contain locators, URLs or HTTP calls; the smoke workflow fails if they do. UI suites import only `common.resource`, which pulls in the page objects.
+
+---
+
+## Getting started
+
+Prerequisites: **Python 3.11+**, **Node.js 18+** (needed by the Browser library), Git.
+
+```bash
+git clone https://github.com/OWNER/ecommerce-test-automation-robot.git
+cd ecommerce-test-automation-robot
+
+python -m venv .venv
+# Windows (PowerShell):  .venv\Scripts\Activate.ps1
+# macOS / Linux:         source .venv/bin/activate
+
+pip install -r requirements.txt
+rfbrowser init chromium        # downloads the Playwright Node packages and Chromium
+```
+
+Keep the virtual environment **activated** when you run Pabot: it starts worker processes with the `robot` command on your `PATH`.
+
+### Configuration and credentials
+
+| Setting | How to change it |
+|---|---|
+| Environment | `-V config/dev.py` (visible browser, 10 s timeout) or `-V config/test.py` (headless, 20 s) |
+| Headless | `-v HEADLESS:True` / `-v HEADLESS:False` |
+| Browser | `-v BROWSER:firefox` (after `rfbrowser init firefox`) |
+| Credentials | Env vars `SAUCE_PASSWORD`, `BOOKER_USERNAME`, `BOOKER_PASSWORD`. Defaults are the public demo values the two sites publish; nothing else is stored in the repo. The UI password is typed with `Fill Secret`, so it never appears in logs |
+| Reproducible data | Env var `FAKER_SEED=1234` makes the generated customers and bookings the same on every run |
+
+---
+
+## How to run
+
+All commands are run from the project root with the virtual environment activated.
+
+### Locally
+
+```bash
+# Full suite, browser visible
+robot -V config/dev.py --outputdir results tests
+
+# Full suite, headless, known bugs reported as SKIP (same as the nightly CI run)
+robot -V config/test.py --skiponfailure known-bug --outputdir results tests
+
+# One suite / one test
+robot -V config/dev.py --outputdir results tests/ui/checkout.robot
+robot -V config/dev.py --outputdir results -t "Order Total Is Item Total Plus Tax" tests
+```
+
+### With tags
+
+```bash
+robot -V config/test.py --include smoke --exclude known-bug --outputdir results tests   # smoke (as in CI)
+robot -V config/test.py --include api --outputdir results tests                         # API only
+robot -V config/test.py --include uiANDnegative --outputdir results tests               # UI negative tests
+robot -V config/test.py --include known-bug --outputdir results tests                   # reproduce all known bugs
+```
+
+### In parallel with Pabot
+
+```bash
+pabot --processes 4 --artifacts png --artifactsinsubfolders \
+      -V config/test.py --skiponfailure known-bug --outputdir results tests
+```
+
+`--artifacts png --artifactsinsubfolders` copies the failure screenshots from every worker into `results/`, so the merged `log.html` shows them.
+
+### In Docker
+
+```bash
+docker build -t ecommerce-test-automation-robot .
+
+# Smoke suite (default command)
+docker run --rm -v "$PWD/results:/tests/results" ecommerce-test-automation-robot
+
+# Any robot arguments, e.g. only the API tests
+docker run --rm -v "$PWD/results:/tests/results" ecommerce-test-automation-robot --include api tests
+
+# Full suite in parallel
+docker run --rm -v "$PWD/results:/tests/results" --entrypoint pabot ecommerce-test-automation-robot \
+       --processes 4 -V config/test.py --skiponfailure known-bug --outputdir results tests
+```
+
+On Windows PowerShell use `-v "${PWD}/results:/tests/results"`.
+
+Results are written to `results/`: open `report.html` for the summary and `log.html` for step-by-step details and screenshots.
+
+---
+
+## Bugs found
+
+The suite detects **8 defects**. The UI defects are deliberately planted in SauceDemo's `problem_user` account. The API defects are real gaps in restful-booker's input validation. Each one is covered by a test tagged `known-bug`.
+
+Severity and priority definitions are in [TEST_PLAN §10](docs/TEST_PLAN.md#10-defect-management).
+
+### BUG-001 — Every product shows the same image (problem_user)
+
+| Severity / Priority | Detected by | Environment |
+|---|---|---|
+| Trivial / P3 | UI-INV-901 `Problem User Sees The Correct Product Images` | saucedemo.com, Chromium, desktop |
+
+**Steps:**
+1. Open https://www.saucedemo.com.
+2. Log in as `problem_user` / `secret_sauce`.
+3. Look at the product images on the Products page.
+
+**Expected:** each of the 6 products shows its own photo.
+**Actual:** all 6 products show the same placeholder image (`/assets/sl-404-*.jpg`).
+
+### BUG-002 — Sorting has no effect (problem_user)
+
+| Severity / Priority | Detected by |
+|---|---|
+| Minor / P3 | UI-INV-902, UI-INV-903 |
+
+**Steps:**
+1. Log in as `problem_user`.
+2. Choose **Name (Z to A)** in the sort dropdown, then **Price (low to high)**.
+
+**Expected:** products are re-ordered by name (descending), then by price (ascending).
+**Actual:** the list stays in its default A→Z order for every sort option.
+
+### BUG-003 — "Add to cart" does nothing for half the products (problem_user)
+
+| Severity / Priority | Detected by |
+|---|---|
+| Major / P2 | UI-CART-901 `Problem User Can Add Every Product To The Cart` |
+
+**Steps:**
+1. Log in as `problem_user`.
+2. Click **Add to cart** on each of the 6 products.
+
+**Expected:** the cart badge shows 6.
+**Actual:** the badge shows **3**. Clicking **Add to cart** has no effect for *Sauce Labs Bolt T-Shirt*, *Sauce Labs Fleece Jacket* and *Test.allTheThings() T-Shirt (Red)*.
+
+### BUG-004 — Typing a last name overwrites the first name at checkout (problem_user)
+
+| Severity / Priority | Detected by |
+|---|---|
+| Critical / P1 (blocks the purchase) | UI-CHK-901 `Problem User Can Enter Their Last Name At Checkout` |
+
+**Steps:**
+1. Log in as `problem_user` and add any product to the cart.
+2. Open the cart and click **Checkout**.
+3. Type `Jane` in **First Name**, then `Smith` in **Last Name**.
+
+**Expected:** First Name = `Jane`, Last Name = `Smith`.
+**Actual:** First Name = `Smith`, Last Name is **empty**. **Continue** then fails with "Error: Last Name is required", so the customer cannot complete the order.
+
+### BUG-005 — Missing required booking fields cause a 500 server error (restful-booker)
+
+| Severity / Priority | Detected by |
+|---|---|
+| Minor / P3 | API-VAL-001 … 007 |
+
+**Steps:** `POST /booking` with a valid body from which one required field is removed (`firstname`, `lastname`, `totalprice`, `depositpaid`, `bookingdates`, `bookingdates.checkin` or `bookingdates.checkout`).
+**Expected:** `400 Bad Request` naming the missing field.
+**Actual:** `500 Internal Server Error` for all seven fields. Client errors are reported as server failures.
+
+### BUG-006 — Invalid field types and formats are accepted and stored (restful-booker)
+
+| Severity / Priority | Detected by |
+|---|---|
+| Major / P2 (data corruption) | API-VAL-008 … 010 |
+
+**Steps:** `POST /booking` with a valid body except for one field:
+
+| Sent | Stored as |
+|---|---|
+| `"totalprice": "abc"` | `null` |
+| `"depositpaid": "yes"` | `true` |
+| `"checkin": "31/12/2027"` | `"0NaN-aN-aN"` |
+
+**Expected:** `400 Bad Request`; nothing stored.
+**Actual:** `200 OK`; the booking is created with the corrupted values shown above.
+
+### BUG-007 — Business rules for price and dates are not enforced (restful-booker)
+
+| Severity / Priority | Detected by |
+|---|---|
+| Major / P2 | API-VAL-011, API-VAL-014 |
+
+**Steps:**
+1. `POST /booking` with `"totalprice": -1`.
+2. `POST /booking` with a check-out date one day **before** the check-in date.
+
+**Expected:** `400 Bad Request` for both.
+**Actual:** `200 OK`; both bookings are created. Boundary values 0 and 1 are correctly accepted (API-VAL-012, 013).
+
+### BUG-008 — Updating a non-existent booking returns 405 instead of 404 (restful-booker)
+
+| Severity / Priority | Detected by |
+|---|---|
+| Minor / P4 | API-BOOK-015 `Updating A Non-Existent Booking Is Not Found` |
+
+**Steps:** `PUT /booking/999999999` with a valid token and a valid body.
+**Expected:** `404 Not Found`.
+**Actual:** `405 Method Not Allowed`. `DELETE` on the same id also returns 405.
+
+### Documented API quirks (asserted as-is, not bugs)
+
+| Behaviour | Test |
+|---|---|
+| `POST /auth` with bad credentials returns **200** with `{"reason": "Bad credentials"}` instead of 401 | API-AUTH-002…004 |
+| `DELETE /booking/{id}` returns **201 Created** on success | API-BOOK-006 |
+| `GET /ping` health check returns **201 Created** | API-HEALTH-001 |
+
+---
+
+## Execution time: sequential vs parallel
+
+Fill in this table with numbers from your own machine and from the CI run (wall-clock time, full suite of 65 tests, `--skiponfailure known-bug`).
+
+| Run | Command | Environment | Wall-clock time | Speed-up |
+|---|---|---|---|---|
+| Sequential | `robot -V config/test.py …` | Local (CPU: ___) | `__ s` | 1.0× |
+| Parallel, 2 processes | `pabot --processes 2 …` | Local | `__ s` | `__×` |
+| Parallel, 4 processes | `pabot --processes 4 …` | Local | `__ s` | `__×` |
+| Sequential | `robot …` | GitHub Actions `ubuntu-latest` | `__ s` | 1.0× |
+| Parallel, 4 processes | `pabot --processes 4 …` | GitHub Actions `ubuntu-latest` | `__ s` | `__×` |
+
+Pabot splits by **suite**: 8 suites, so the longest suite caps the speed-up. Splitting at test level (`--testlevelsplit`) is possible because every test is independent, but the DataDriver suites would need PabotLib integration.
+
+---
+
+## CI/CD
+
+| Workflow | Trigger | What it does |
+|---|---|---|
+| [`smoke.yml`](.github/workflows/smoke.yml) | Every push and pull request, manual | 1. **Lint job:** `robocop check`, `robocop format --check`, and a check that test files contain no locators or HTTP calls. 2. **Smoke job:** headless Chromium, `--include smoke --exclude known-bug`, job summary, results uploaded as an artifact (14 days) |
+| [`regression.yml`](.github/workflows/regression.yml) | Nightly at 02:00 UTC, manual (choose environment, browser and number of processes) | Full suite with Pabot, `--skiponfailure known-bug`, job summary, results artifact (30 days), report published to **GitHub Pages** |
+
+**One-time setup after pushing:**
+1. *Settings → Pages → Source: GitHub Actions* (required for the report site).
+2. Optional: *Settings → Secrets and variables → Actions* → add `SAUCE_PASSWORD`, `BOOKER_USERNAME`, `BOOKER_PASSWORD`. Without them the public demo defaults are used.
+3. Replace `OWNER` in the badge URLs at the top of this README.
+
+---
+
+## Code quality
+
+```bash
+robocop check                    # lint (zero issues on main)
+robocop format --check --diff    # formatting check, as in CI
+robocop format                   # apply formatting
+```
+
+Rules are in `pyproject.toml`:
+- 120-character lines.
+- Documentation is **mandatory** (error level) for every suite, test, keyword and resource.
+- `Sleep` is forbidden.
+- At most 10 keyword calls per test.
+
+Every test's documentation starts with its ID from the [test case inventory](docs/TEST_PLAN.md#7-test-case-inventory), e.g. `UI-CHK-002.`, so results trace back to the test plan.
