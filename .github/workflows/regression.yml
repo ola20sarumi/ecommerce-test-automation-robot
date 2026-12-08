@@ -1,0 +1,129 @@
+name: Regression
+
+on:
+  schedule:
+    - cron: "0 2 * * *" # nightly, 02:00 UTC
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Variable file under config/
+        type: choice
+        options: [test, dev]
+        default: test
+      browser:
+        description: Browser engine
+        type: choice
+        options: [chromium, firefox, webkit]
+        default: chromium
+      processes:
+        description: Number of parallel Pabot processes
+        type: string
+        default: "4"
+
+concurrency:
+  group: regression
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  PYTHON_VERSION: "3.12"
+  NODE_VERSION: "22"
+  # Inputs are empty on the nightly schedule, so every value has a fallback.
+  TEST_ENV: ${{ inputs.environment || 'test' }}
+  TEST_BROWSER: ${{ inputs.browser || 'chromium' }}
+  PABOT_PROCESSES: ${{ inputs.processes || '4' }}
+
+jobs:
+  regression:
+    name: Full regression (Pabot)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SAUCE_PASSWORD: ${{ secrets.SAUCE_PASSWORD }}
+      BOOKER_USERNAME: ${{ secrets.BOOKER_USERNAME }}
+      BOOKER_PASSWORD: ${{ secrets.BOOKER_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install dependencies and Playwright ${{ env.TEST_BROWSER }}
+        run: |
+          pip install -r requirements.txt
+          rfbrowser init --with-deps "$TEST_BROWSER"
+
+      # Known defects are asserted as correct behaviour and reported as SKIP with
+      # the real failure message (see docs/IMPLEMENTATION_PLAN.md, ADR-007).
+      - name: Run full suite in parallel
+        run: >
+          pabot
+          --processes "$PABOT_PROCESSES"
+          --artifacts png
+          --artifactsinsubfolders
+          -V "config/$TEST_ENV.py"
+          -v "BROWSER:$TEST_BROWSER"
+          -v HEADLESS:True
+          --skiponfailure known-bug
+          --outputdir results
+          tests
+
+      - name: Write job summary
+        if: ${{ !cancelled() }}
+        run: |
+          python - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          import os
+          from robot.api import ExecutionResult
+          result = ExecutionResult("results/output.xml")
+          total = result.statistics.total
+          print(f"### Regression results ({os.environ['TEST_BROWSER']}, {os.environ['TEST_ENV']})")
+          print("| Passed | Failed | Skipped (known bugs) | Elapsed |")
+          print("|---|---|---|---|")
+          print(f"| {total.passed} | {total.failed} | {total.skipped} | {result.suite.elapsed_time} |")
+          EOF
+
+      - name: Upload results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: regression-results-${{ github.run_number }}
+          path: results/
+          retention-days: 30
+
+      - name: Build report site
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+        run: |
+          mkdir -p site
+          cp results/report.html results/log.html site/
+          if [ -d results/browser ]; then cp -r results/browser site/; fi
+          echo '<meta http-equiv="refresh" content="0; url=report.html">' > site/index.html
+
+      - name: Upload report site for GitHub Pages
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site/
+
+  deploy-report:
+    name: Publish report to GitHub Pages
+    needs: regression
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
