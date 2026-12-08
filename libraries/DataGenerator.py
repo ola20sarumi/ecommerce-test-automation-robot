@@ -5,14 +5,18 @@ reproducible, e.g. when re-running a failed CI build locally.
 """
 
 import os
+from datetime import date, timedelta
+
 from faker import Faker
 from robot.api import logger
 from robot.api.deco import keyword, library
 
+ADDITIONAL_NEEDS = ["Breakfast", "Late checkout", "Airport transfer", "Extra pillows", "Parking"]
+
 
 @library(scope="GLOBAL", auto_keywords=False)
 class DataGenerator:
-    """Generates checkout customers for UI tests."""
+    """Generates checkout customers and booking payloads for UI and API tests."""
 
     def __init__(self, locale: str = "en_GB"):
         self._faker = Faker(locale)
@@ -28,4 +32,30 @@ class DataGenerator:
             "first_name": self._faker.first_name(),
             "last_name": self._faker.last_name(),
             "postal_code": self._faker.postcode(),
+        }
+
+    @keyword
+    def generate_booking_payload(self) -> dict:
+        """Returns a valid restful-booker booking body with future check-in/check-out dates."""
+        checkin = date.today() + timedelta(days=self._faker.random_int(min=1, max=90))
+        checkout = checkin + timedelta(days=self._faker.random_int(min=1, max=14))
+        return {
+            "firstname": self._faker.first_name(),
+            "lastname": self._faker.last_name(),
+            "totalprice": self._faker.random_int(min=50, max=2000),
+            "depositpaid": self._faker.boolean(),
+            "bookingdates": {
+                "checkin": checkin.isoformat(),
+                "checkout": checkout.isoformat(),
+            },
+            "additionalneeds": self._faker.random_element(ADDITIONAL_NEEDS),
+        }
+
+
+    @keyword
+    def generate_partial_booking_update(self) -> dict:
+        """Returns a body for PATCH that changes only ``firstname`` and ``additionalneeds``."""
+        return {
+            "firstname": self._faker.first_name(),
+            "additionalneeds": self._faker.random_element(ADDITIONAL_NEEDS),
         }
