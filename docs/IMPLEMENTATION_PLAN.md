@@ -415,7 +415,7 @@ Each phase ends with a green local run and green CI before the next starts. Comm
 - [x] Every suite, test and keyword has documentation; every test has a level tag (`smoke`/`regression`) and a layer tag (`ui`/`api`).
 - [x] The full regression run passes 3 consecutive times locally and in CI. `known-bug` tests are reported as SKIP.
 - [x] The smoke workflow takes under 3 minutes and the nightly workflow under 10 minutes (measured: smoke job 53 s, regression job about 1 min).
-- [ ] Docker smoke run passes. *Not yet verified: Docker was not available on the development machine.*
+- [x] Docker smoke run passes (verified by the `docker.yml` workflow on GitHub Actions: image built, 13/13 smoke tests passed).
 - [x] The latest report is published on GitHub Pages and linked from the README.
 - [x] The README has every required section; the timing table is filled in with real numbers.
 - [x] No secrets in the repository (checked with `git grep` for tokens and passwords other than documented public defaults).

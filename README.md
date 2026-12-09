@@ -7,7 +7,7 @@
 ![Python](https://img.shields.io/badge/Python-3.11%2B-3776ab?logo=python&logoColor=white)
 ![Playwright](https://img.shields.io/badge/Browser%20library-Playwright-2ead33?logo=playwright&logoColor=white)
 ![Robocop](https://img.shields.io/badge/lint%20%26%20format-Robocop-orange)
-![Docker](https://img.shields.io/badge/Docker-ready-2496ed?logo=docker&logoColor=white)
+[![Docker](https://github.com/ola20sarumi/ecommerce-test-automation-robot/actions/workflows/docker.yml/badge.svg)](https://github.com/ola20sarumi/ecommerce-test-automation-robot/actions/workflows/docker.yml)
 
 UI and API test automation framework built with **Robot Framework**. It tests an e-commerce web shop ([SauceDemo](https://www.saucedemo.com)) through the browser and a booking REST service ([restful-booker](https://restful-booker.herokuapp.com)) through its API.
 
@@ -383,6 +383,7 @@ Splitting at test level (`--testlevelsplit`) is possible because every test is i
 | Workflow | Trigger | What it does |
 |---|---|---|
 | [`smoke.yml`](.github/workflows/smoke.yml) | Every push and pull request, manual | 1. **Lint job:** `robocop check`, `robocop format --check`, and a check that test files contain no locators or HTTP calls. 2. **Smoke job:** headless Chromium, `--include smoke --exclude known-bug`, job summary, results uploaded as an artifact (14 days) |
+| [`docker.yml`](.github/workflows/docker.yml) | Changes to `Dockerfile`, `.dockerignore`, `requirements.txt` or the workflow itself; manual | Builds the image and runs the smoke suite inside the container, so the Docker instructions below stay true |
 | [`regression.yml`](.github/workflows/regression.yml) | Nightly at 02:00 UTC, manual (choose environment, browser and number of processes) | Full suite with Pabot, `--skiponfailure known-bug`, job summary, results artifact (30 days), report published to **GitHub Pages** |
 
 **One-time setup after pushing:**
