@@ -519,7 +519,7 @@ Full write-ups (steps, expected and actual results) are in the README section "B
 | PR-06 | **Toolchain churn:** Browser library and Playwright updates need `rfbrowser init`; Robotidy merged into Robocop | 2 | 2 | Pinned `requirements.txt`; Dependabot (optional); Docker image as a frozen reference environment |
 | PR-07 | **Secrets leak into logs** | 1 | 2 | `Fill Secret`; only public demo credentials exist; secrets via env vars and GitHub Secrets |
 | PR-08 | **TLS verification disabled by default** in RequestsLibrary sessions (spike run showed `InsecureRequestWarning`) | 3 | 1 | Resolved: `Create Session … verify=${TRUE}` |
-| PR-09 | **Single maintainer** (solo project) | 3 | 1 | Documentation, Robocop gate, small Conventional Commits |
+| PR-09 | **Single maintainer** (solo project) | 3 | 1 | Documentation, Robocop gate, small focused commits |
 
 ---
 

@@ -293,7 +293,7 @@ Format: Context → Decision → Consequences. Status for all: **Accepted** (202
 
 ## 7. Phased implementation roadmap
 
-Each phase ends with a green local run and green CI before the next starts. Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/).
+Each phase ends with a green local run and green CI before the next starts. Commit messages are short imperative sentences without type prefixes (e.g. "Add cart page object and cart tests").
 
 ### Phase 0 — Repository setup, tooling, linting, CI skeleton
 - **Goal:** An empty but fully linted and CI-connected repository.
@@ -307,10 +307,10 @@ Each phase ends with a green local run and green CI before the next starts. Comm
   - `robocop check` and `robocop format --check` run (zero files is OK).
   - The CI lint job is green on GitHub.
 - **Commits:**
-  - `chore: initialise repository with gitignore and pinned dependencies`
-  - `build: configure robocop linting and formatting`
-  - `ci: add smoke workflow with lint job`
-  - `docs: add test plan and implementation plan`
+  - `Initialise repository with gitignore and pinned dependencies`
+  - `Configure robocop linting and formatting`
+  - `Add smoke workflow with lint job`
+  - `Add test plan and implementation plan`
 
 ### Phase 1 — Framework core and login tests
 - **Goal:** The browser lifecycle, config and first page object work end to end.
@@ -325,10 +325,10 @@ Each phase ends with a green local run and green CI before the next starts. Comm
   - A deliberately failing test produces an embedded screenshot.
   - Robocop is clean and CI is green.
 - **Commits:**
-  - `feat(config): add dev and test variable files with env var credentials`
-  - `feat(ui): add browser lifecycle and screenshot-on-failure keywords`
-  - `feat(ui): add login page object and login tests`
-  - `ci: run smoke tests on push and pull request`
+  - `Add dev and test variable files with env var credentials`
+  - `Add browser lifecycle and screenshot-on-failure keywords`
+  - `Add login page object and login tests`
+  - `Run smoke tests on push and pull request`
 
 ### Phase 2 — Remaining UI flows
 - **Goal:** Catalogue, cart and checkout fully covered, including problem_user defects.
@@ -341,12 +341,12 @@ Each phase ends with a green local run and green CI before the next starts. Comm
   - All non-`known-bug` UI tests pass 3 consecutive times.
   - Each `known-bug` test fails for the documented reason.
 - **Commits:**
-  - `feat(lib): add Faker-based DataGenerator keyword library`
-  - `feat(ui): add inventory page object with sorting assertions`
-  - `test(ui): cover product listing and sorting`
-  - `feat(ui): add cart page object and cart tests`
-  - `feat(ui): add checkout page object with price verification`
-  - `test(ui): detect problem_user defects tagged known-bug`
+  - `Add Faker-based DataGenerator keyword library`
+  - `Add inventory page object with sorting assertions`
+  - `Cover product listing and sorting`
+  - `Add cart page object and cart tests`
+  - `Add checkout page object with price verification`
+  - `Detect problem_user defects tagged known-bug`
 
 ### Phase 3 — API tests
 - **Goal:** Full booking lifecycle and authorisation coverage.
@@ -358,10 +358,10 @@ Each phase ends with a green local run and green CI before the next starts. Comm
   - All API tests pass 3 times in a row.
   - No bookings are left behind by the suite.
 - **Commits:**
-  - `feat(api): add restful-booker service keywords with retrying session`
-  - `test(api): cover auth token creation and bad credentials`
-  - `test(api): cover booking create, read, update, patch and delete`
-  - `test(api): add authorisation and not-found negative tests`
+  - `Add restful-booker service keywords with retrying session`
+  - `Cover auth token creation and bad credentials`
+  - `Cover booking create, read, update, patch and delete`
+  - `Add authorisation and not-found negative tests`
 
 ### Phase 4 — Data-driven tests and custom Python library
 - **Goal:** Test data separated from test logic.
@@ -372,8 +372,8 @@ Each phase ends with a green local run and green CI before the next starts. Comm
   - Every CSV row appears as its own test in the report.
   - Running twice with the same `FAKER_SEED` generates identical data.
 - **Commits:**
-  - `test(ui): add data-driven invalid login tests from CSV`
-  - `test(api): add data-driven invalid booking payload tests`
+  - `Add data-driven invalid login tests from CSV`
+  - `Add data-driven invalid booking payload tests`
 
 ### Phase 5 — Parallel execution, Docker and reporting
 - **Goal:** A fast, repeatable full run with published reports.
@@ -386,9 +386,9 @@ Each phase ends with a green local run and green CI before the next starts. Comm
   - The nightly run publishes the report to Pages.
   - `docker run` passes the smoke suite.
 - **Commits:**
-  - `build: add pabot parallel execution`
-  - `ci: add nightly regression workflow publishing reports to GitHub Pages`
-  - `build: add Dockerfile for containerised test runs`
+  - `Add pabot parallel execution`
+  - `Add nightly regression workflow publishing reports to GitHub Pages`
+  - `Add Dockerfile for containerised test runs`
 
 ### Phase 6 — README, bug reports, final review
 - **Goal:** A project a reviewer understands in 5 minutes.
@@ -399,9 +399,9 @@ Each phase ends with a green local run and green CI before the next starts. Comm
   4. Tag `v1.0.0`.
 - **Definition of done:** Project DoD (section 8) met.
 - **Commits:**
-  - `docs: write README with strategy, usage and bug reports`
-  - `docs: record sequential vs parallel execution times`
-  - `chore: release v1.0.0`
+  - `Write README with strategy, usage and bug reports`
+  - `Record sequential vs parallel execution times`
+  - `Release v1.0.0`
 
 > **Note on history:** a first version of the framework was written before this planning step was requested. After approval it was revised to match this plan and committed phase by phase, following the roadmap above (Q1).
 
@@ -419,7 +419,7 @@ Each phase ends with a green local run and green CI before the next starts. Comm
 - [ ] The latest report is published on GitHub Pages and linked from the README.
 - [ ] The README has every required section; the timing table is filled in with real numbers.
 - [ ] No secrets in the repository (checked with `git grep` for tokens and passwords other than documented public defaults).
-- [ ] Git history follows Conventional Commits, one logical change per commit.
+- [ ] Git history has one logical change per commit, with short imperative messages (no type prefixes).
 
 ---
 
