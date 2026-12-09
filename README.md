@@ -357,17 +357,24 @@ Severity and priority definitions are in [TEST_PLAN §10](docs/TEST_PLAN.md#10-d
 
 ## Execution time: sequential vs parallel
 
-Fill in this table with numbers from your own machine and from the CI run (wall-clock time, full suite of 65 tests, `--skiponfailure known-bug`).
+Measured on 2026-12-09: full suite of 65 tests, headless Chromium, `-V config/test.py --skiponfailure known-bug`. Every run ended with 47 passed, 0 failed and 18 skipped (known bugs).
 
 | Run | Command | Environment | Wall-clock time | Speed-up |
 |---|---|---|---|---|
-| Sequential | `robot -V config/test.py …` | Local (CPU: ___) | `__ s` | 1.0× |
-| Parallel, 2 processes | `pabot --processes 2 …` | Local | `__ s` | `__×` |
-| Parallel, 4 processes | `pabot --processes 4 …` | Local | `__ s` | `__×` |
-| Sequential | `robot …` | GitHub Actions `ubuntu-latest` | `__ s` | 1.0× |
-| Parallel, 4 processes | `pabot --processes 4 …` | GitHub Actions `ubuntu-latest` | `__ s` | `__×` |
+| Sequential | `robot …` | Local: AMD Ryzen 5 4600H (6 cores / 12 threads), Windows 11 | 49.9 s | 1.00× |
+| Parallel, 2 processes | `pabot --processes 2 …` | Local | 42.5 s | 1.17× |
+| Parallel, 4 processes | `pabot --processes 4 …` | Local | 29.0 s | 1.72× |
+| Sequential | `pabot --processes 1 …` | GitHub Actions `ubuntu-latest` | 31.8 s | 1.00× |
+| Parallel, 4 processes | `pabot --processes 4 …` | GitHub Actions `ubuntu-latest` | 18.6 s | 1.71× |
 
-Pabot splits by **suite**: 8 suites, so the longest suite caps the speed-up. Splitting at test level (`--testlevelsplit`) is possible because every test is independent, but the DataDriver suites would need PabotLib integration.
+Local times are the median of 3 runs. CI times are from one run each of the regression workflow (manual dispatch with `processes` = 1 and 4), using Pabot's "Elapsed time". The CI sequential figure uses Pabot with one process, so it includes Pabot's small start-up cost.
+
+**Why the speed-up is about 1.7× and not 4×:**
+- Pabot splits by **suite**: 8 suites of uneven length. The UI suites dominate, and the longest suite caps the gain. With 2 processes the work splits badly, which is why the gain there is small.
+- The tests run against public third-party sites, so network latency doesn't shrink with more processes.
+- On the 4-vCPU CI runner, the time spent inside tests rises from 30 s to 48 s when 4 browsers compete for the CPU.
+
+Splitting at test level (`--testlevelsplit`) is possible because every test is independent, but the DataDriver suites would need PabotLib integration.
 
 ---
 

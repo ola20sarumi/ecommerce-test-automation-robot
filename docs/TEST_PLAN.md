@@ -528,8 +528,8 @@ Full write-ups (steps, expected and actual results) are in the README section "B
 | Metric | Definition | Source | Target |
 |---|---|---|---|
 | Pass rate | Passed ÷ (executed − skipped `known-bug`) | `report.html` / `output.xml` | Smoke 100%, regression ≥ 95% |
-| Execution time — sequential | Wall-clock of `robot` full run | CI log / README table | Baseline: local run of 65 tests ≈ 46 s (Windows 11, Chromium headless) |
-| Execution time — parallel | Wall-clock of `pabot --processes 4` | CI log / README table | ≥ 40% faster than sequential |
+| Execution time — sequential | Wall-clock of `robot` full run | CI log / README table | Baseline: 49.9 s local (median of 3), 31.8 s CI |
+| Execution time — parallel | Wall-clock of `pabot --processes 4` | CI log / README table | ≥ 40% faster than sequential. **Met:** 29.0 s local (−42%), 18.6 s CI (−42%) |
 | Smoke duration | Wall-clock of `smoke.yml` job | GitHub Actions | < 3 min |
 | Flaky rate | Tests that changed result between two consecutive nightly runs with no code change | Comparing nightly `output.xml` (rebot) | 0; any flaky test gets a `flaky` tag + issue within 1 day |
 | Known-defect count | Tests reporting SKIP via `known-bug` | `report.html` tag statistics | Matches open BUG-nnn issues |

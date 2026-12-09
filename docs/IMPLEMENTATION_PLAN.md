@@ -204,7 +204,7 @@ Format: Context → Decision → Consequences. Status for all: **Accepted** (202
   - ➕ Close to linear speed-up, because the tests are independent (principle 4).
   - ➖ DataDriver suites can't be safely split at test level, which is why suite-level splitting was chosen.
   - ➖ Pabot starts its workers with the `robot` command on `PATH`, so the virtual environment must be activated.
-  - Measured locally: 65 tests take ≈ 46 s sequentially and ≈ 27 s with 4 processes.
+  - Measured (README timing table): 4 processes give a 1.72× speed-up locally (49.9 s → 29.0 s) and 1.71× in CI (31.8 s → 18.6 s).
   - ➖ The suite teardown runs once per process. That's acceptable because clean-up only touches resources the same process created.
 
 ### ADR-004 — Python variable files plus environment variables, not `.env`
@@ -409,17 +409,17 @@ Each phase ends with a green local run and green CI before the next starts. Comm
 
 ## 8. Definition of Done (project)
 
-- [ ] Every test case in TEST_PLAN §7 is implemented, or explicitly deferred with a reason.
-- [ ] `robocop check` reports zero issues and `robocop format --check` reports no changes.
-- [ ] No locators, URLs or `On Session` calls in `tests/` (grep check passes).
-- [ ] Every suite, test and keyword has documentation; every test has a level tag (`smoke`/`regression`) and a layer tag (`ui`/`api`).
-- [ ] The full regression run passes 3 consecutive times locally and in CI. `known-bug` tests are reported as SKIP.
-- [ ] The smoke workflow takes under 3 minutes and the nightly workflow under 10 minutes.
-- [ ] Docker smoke run passes.
-- [ ] The latest report is published on GitHub Pages and linked from the README.
-- [ ] The README has every required section; the timing table is filled in with real numbers.
-- [ ] No secrets in the repository (checked with `git grep` for tokens and passwords other than documented public defaults).
-- [ ] Git history has one logical change per commit, with short imperative messages (no type prefixes).
+- [x] Every test case in TEST_PLAN §7 is implemented, or explicitly deferred with a reason.
+- [x] `robocop check` reports zero issues and `robocop format --check` reports no changes.
+- [x] No locators, URLs or `On Session` calls in `tests/` (grep check passes).
+- [x] Every suite, test and keyword has documentation; every test has a level tag (`smoke`/`regression`) and a layer tag (`ui`/`api`).
+- [x] The full regression run passes 3 consecutive times locally and in CI. `known-bug` tests are reported as SKIP.
+- [x] The smoke workflow takes under 3 minutes and the nightly workflow under 10 minutes (measured: smoke job 53 s, regression job about 1 min).
+- [ ] Docker smoke run passes. *Not yet verified: Docker was not available on the development machine.*
+- [x] The latest report is published on GitHub Pages and linked from the README.
+- [x] The README has every required section; the timing table is filled in with real numbers.
+- [x] No secrets in the repository (checked with `git grep` for tokens and passwords other than documented public defaults).
+- [x] Git history has one logical change per commit, with short imperative messages (no type prefixes).
 
 ---
 
