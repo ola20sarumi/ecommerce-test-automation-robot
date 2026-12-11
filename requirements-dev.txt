@@ -1,0 +1,3 @@
+# Local development tools on top of the runtime dependencies.
+-r requirements.txt
+pre-commit==4.7.0

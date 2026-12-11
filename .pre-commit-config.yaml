@@ -1,0 +1,17 @@
+# Runs Robocop on staged Robot Framework files before each commit.
+# The hooks call the Robocop installed from requirements.txt (language: system),
+# so they use the same version and pyproject.toml settings as the CI lint job.
+# Setup: pip install -r requirements-dev.txt && pre-commit install
+repos:
+  - repo: local
+    hooks:
+      - id: robocop-format
+        name: robocop format
+        entry: robocop format
+        language: system
+        files: \.(robot|resource)$
+      - id: robocop-check
+        name: robocop check
+        entry: robocop check
+        language: system
+        files: \.(robot|resource)$

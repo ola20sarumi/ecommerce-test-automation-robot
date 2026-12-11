@@ -141,6 +141,8 @@ ecommerce-test-automation-robot/
 ├── .github/workflows/             # smoke.yml (push/PR), regression.yml (nightly + manual)
 ├── Dockerfile
 ├── requirements.txt               # pinned dependencies
+├── requirements-dev.txt           # adds pre-commit for local development
+├── .pre-commit-config.yaml        # Robocop format + check before each commit
 └── pyproject.toml                 # Robocop lint + format configuration
 ```
 
@@ -418,6 +420,16 @@ robocop check                    # lint (zero issues on main)
 robocop format --check --diff    # formatting check, as in CI
 robocop format                   # apply formatting
 ```
+
+**Pre-commit hook** (optional): runs `robocop format` and `robocop check` on the staged `.robot` and `.resource` files before each commit, so lint problems are caught before CI sees them.
+
+```bash
+pip install -r requirements-dev.txt
+pre-commit install               # once per clone
+pre-commit run --all-files       # check everything by hand
+```
+
+If the format hook changes a file, the commit stops: review the change, `git add` it and commit again. The hooks use the Robocop from your virtual environment, so keep it activated when you commit.
 
 Rules are in `pyproject.toml`:
 - 120-character lines.

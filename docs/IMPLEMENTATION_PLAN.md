@@ -113,6 +113,7 @@ flowchart LR
 | `.github/workflows/regression.yml` | Nightly and manual full run with Pabot, artifacts, GitHub Pages |
 | `Dockerfile`, `.dockerignore` | Repeatable runtime: Python 3.12, Node 22, Chromium |
 | `requirements.txt` | Pinned Python dependencies |
+| `requirements-dev.txt`, `.pre-commit-config.yaml` | Optional pre-commit hook: Robocop format and check on staged files |
 | `pyproject.toml` | Robocop lint and format configuration |
 | `docs/` | This plan and the test plan |
 | `results/` | Generated output. Git-ignored |
