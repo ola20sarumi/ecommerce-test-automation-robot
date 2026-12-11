@@ -9,6 +9,7 @@ Documentation    Shared browser lifecycle and keywords for every UI suite.
 Library          Browser
 Resource         pages/LoginPage.resource
 Resource         pages/InventoryPage.resource
+Resource         pages/ProductPage.resource
 Resource         pages/CartPage.resource
 Resource         pages/CheckoutPage.resource
 

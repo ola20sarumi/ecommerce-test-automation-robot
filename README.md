@@ -11,7 +11,7 @@
 
 UI and API test automation framework built with **Robot Framework**. It tests an e-commerce web shop ([SauceDemo](https://www.saucedemo.com)) through the browser and a booking REST service ([restful-booker](https://restful-booker.herokuapp.com)) through its API.
 
-**68 automated tests** (34 UI, 34 API) · **13 smoke tests in ~15 s** · **8 defects found and documented** · lint-clean · runs in parallel, in Docker and in GitHub Actions.
+**72 automated tests** (38 UI, 34 API) · **13 smoke tests in ~15 s** · **9 defects found and documented** · lint-clean · runs in parallel, in Docker and in GitHub Actions.
 
 ---
 
@@ -64,7 +64,7 @@ The full strategy is in [`docs/TEST_PLAN.md`](docs/TEST_PLAN.md). This is the sh
 | API booking CRUD, authorisation (403), not found (404), list and filter | 16 | Core data contract: status codes, fields, types |
 | API input validation and boundary values (data-driven) | 14 | Negative and boundary coverage belongs at the cheapest layer |
 
-**Test pyramid.** API and UI have 34 tests each, but every combinatorial and negative check of the service sits at the API layer. An API test runs in ~0.5 s against ~1.6 s for a UI test, and it has one source of flakiness (the network) instead of three. SauceDemo has no public API, so its business rules can only be checked through the UI. Those UI tests are kept to one per rule, and all combinatorial negative testing is done at API level.
+**Test pyramid.** There are 38 UI tests and 34 API tests, but every combinatorial and negative check of the service sits at the API layer; each UI test covers one user-visible rule. An API test runs in ~0.5 s against ~1.6 s for a UI test, and it has one source of flakiness (the network) instead of three. SauceDemo has no public API, so its business rules can only be checked through the UI. Those UI tests are kept to one per rule, and all combinatorial negative testing is done at API level.
 
 **Techniques used:** equivalence partitioning (credential and payload classes), boundary value analysis (price −1 / 0 / 1, cart badge 0 → 1 → 0, check-out before check-in), state transitions (checkout flow), decision table (token valid/invalid/missing × PUT/PATCH/DELETE), and error guessing (problem_user).
 
@@ -89,7 +89,7 @@ The full strategy is in [`docs/TEST_PLAN.md`](docs/TEST_PLAN.md). This is the sh
 | `known-bug` | Asserts the **correct** behaviour of a documented defect | Reported as **SKIP** with the real failure message (`--skiponfailure known-bug`); excluded from smoke |
 | `id:<test ID>` | The test's ID from the test plan, e.g. `id:UI-CHK-002`; exactly one per test | Running one test: `--include id:UI-CHK-002`; traceability in the report's tag statistics |
 | `issue-<n>` | Links a `known-bug` test to its GitHub issue | Shown as a link in the report's tag statistics (`--tagstatlink` in the regression workflow) |
-| `login`, `inventory`, `cart`, `checkout`, `auth`, `booking`, `validation` | Feature area | Running one area while developing |
+| `login`, `inventory`, `product`, `cart`, `checkout`, `auth`, `booking`, `validation` | Feature area | Running one area while developing |
 
 How known bugs are handled: a `known-bug` test fails for the documented reason, so the report shows it as *skipped*, with a screenshot for UI tests. The nightly build stays green for known issues, but turns red for any **new** failure. If a bug is fixed, its test passes, which flags that the tag should be removed.
 
@@ -121,6 +121,7 @@ ecommerce-test-automation-robot/
 │   │   ├── login.robot            # valid, locked-out, slow login, logout
 │   │   ├── invalid_login.robot    # data-driven from data/invalid_logins.csv
 │   │   ├── inventory.robot        # listing, sorting, problem_user catalogue bugs
+│   │   ├── product.robot          # product detail page, problem_user wrong-product bug
 │   │   ├── cart.robot             # add/remove, badge, contents
 │   │   └── checkout.robot         # end-to-end purchase, price/tax/total, validation
 │   └── api/
@@ -132,6 +133,7 @@ ecommerce-test-automation-robot/
 │   ├── pages/                     # Page Objects, one per screen
 │   │   ├── LoginPage.resource
 │   │   ├── InventoryPage.resource
+│   │   ├── ProductPage.resource
 │   │   ├── CartPage.resource
 │   │   └── CheckoutPage.resource
 │   └── api/BookingApi.resource    # service object for restful-booker
@@ -244,7 +246,7 @@ Results are written to `results/`: open `report.html` for the summary and `log.h
 
 ## Bugs found
 
-The suite detects **8 defects**. The UI defects are deliberately planted in SauceDemo's `problem_user` account. The API defects are real gaps in restful-booker's input validation. Each one is covered by a test tagged `known-bug`.
+The suite detects **9 defects**. The UI defects are deliberately planted in SauceDemo's `problem_user` account. The API defects are real gaps in restful-booker's input validation. Each one is covered by a test tagged `known-bug`.
 
 Severity and priority definitions are in [TEST_PLAN §10](docs/TEST_PLAN.md#10-defect-management).
 
@@ -367,6 +369,21 @@ Severity and priority definitions are in [TEST_PLAN §10](docs/TEST_PLAN.md#10-d
 **Steps:** `PUT /booking/999999999` with a valid token and a valid body.
 **Expected:** `404 Not Found`.
 **Actual:** `405 Method Not Allowed`. `DELETE` on the same id also returns 405.
+
+### BUG-009 — Clicking a product opens a different product (problem_user)
+
+**Issue:** [#9](https://github.com/ola20sarumi/ecommerce-test-automation-robot/issues/9)
+
+| Severity / Priority | Detected by |
+|---|---|
+| Major / P2 | UI-PROD-901 `Problem User Opens The Product That Was Clicked` |
+
+**Steps:**
+1. Log in as `problem_user`.
+2. Click the name of each product on the Products page, then **Back to products**.
+
+**Expected:** each click opens the detail page of the product that was clicked.
+**Actual:** every click opens the product with the next ID instead: *Sauce Labs Backpack* opens *Sauce Labs Fleece Jacket*, *Sauce Labs Bike Light* opens *Sauce Labs Bolt T-Shirt*, and so on. *Sauce Labs Fleece Jacket* opens `inventory-item.html?id=6`, which shows **ITEM NOT FOUND**.
 
 ### Documented API quirks (asserted as-is, not bugs)
 

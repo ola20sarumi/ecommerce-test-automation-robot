@@ -95,6 +95,7 @@ flowchart LR
 | `tests/ui/login.robot` | Valid login, locked-out user, slow login (performance_glitch_user), logout |
 | `tests/ui/invalid_login.robot` | Data-driven negative logins; DataDriver turns every CSV row into one test case. This has to be its own suite (see ADR-005) |
 | `tests/ui/inventory.robot` | Product listing, the four sort orders, problem_user catalogue defects |
+| `tests/ui/product.robot` | Product detail page: details match the catalogue, add to cart, back to products, problem_user wrong-product defect *(added by backlog B-07)* |
 | `tests/ui/cart.robot` | Add/remove, cart badge, cart contents, problem_user add-to-cart defect |
 | `tests/ui/checkout.robot` | End-to-end purchase, price/tax/total calculation, form validation, problem_user form defect |
 | `tests/api/auth.robot` | Token creation, bad credentials |

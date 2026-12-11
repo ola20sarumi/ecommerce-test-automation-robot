@@ -50,6 +50,7 @@ The plan has two purposes:
 |---|---|
 | SauceDemo login: valid, locked-out, invalid credential classes, slow login, logout | Entry point to every journey; security relevance |
 | Product catalogue: listing, all four sort orders, product images | Main discovery path; sorting has a clear, checkable oracle |
+| Product detail page: details match the catalogue, add to cart, back to products | The page a customer checks before buying; must show the product that was chosen |
 | Cart: add, remove, badge count, contents | Direct revenue impact; state that must stay consistent across pages |
 | Checkout: customer form validation, order overview, price/tax/total, order confirmation | Highest business risk (money); clear arithmetic oracle |
 | problem_user defects | The system ships deliberate bugs; detecting them shows how well the suite finds defects |
@@ -69,7 +70,7 @@ The plan has two purposes:
 | Cross-browser on every push | Cost and time. Firefox and WebKit run only on manual dispatch (see §9) |
 | Mobile / responsive layouts | Desktop viewport only (1366×768) |
 | `error_user` and `visual_user` accounts | Not part of the brief. Candidates for future work |
-| Product detail page, burger-menu "About" / "Reset App State" | Low business risk for this exercise. Reset is replaced by a fresh browser context per test |
+| Burger-menu "About" / "Reset App State" | Low business risk for this exercise. Reset is replaced by a fresh browser context per test |
 | restful-booker XML / URL-encoded content types | JSON only; other types add no extra coverage of the logic under test |
 | Data persistence beyond a single test | restful-booker resets its data periodically; tests own their data (see §9.3) |
 
@@ -86,6 +87,7 @@ The plan has two purposes:
 | F-UI-03 | Cart management | Inventory, Cart | standard_user, problem_user |
 | F-UI-04 | Checkout and pricing | Cart, Checkout: Your Information, Checkout: Overview, Checkout: Complete | standard_user, problem_user |
 | F-UI-05 | Session end (logout) | Inventory, Login | standard_user |
+| F-UI-06 | Product details | Inventory, Product detail | standard_user, problem_user |
 
 ### 4.2 API test items (restful-booker)
 
@@ -113,7 +115,7 @@ The plan has two purposes:
 | **Functional – positive** | Every feature | Sort by price low→high |
 | **Functional – negative** | Login, checkout form, API auth and validation | Locked-out user, PUT without token |
 | **Data-driven** | Invalid logins (CSV), invalid booking payloads (CSV) | UI-LOGIN-101…107, API-VAL-001…014 |
-| **Smoke** | ~20% of tests (13 of 68), one per critical path | Tag `smoke`; runs on every push in < 3 min |
+| **Smoke** | ~20% of tests (13 of 72), one per critical path | Tag `smoke`; runs on every push in < 3 min |
 | **Regression** | All tests | Tag `regression`; nightly |
 | **Known-defect detection** | problem_user checks, API validation gaps | Tag `known-bug`; reported as SKIP (see §5.4) |
 
@@ -121,7 +123,7 @@ The plan has two purposes:
 
 | | UI (SauceDemo) | API (restful-booker) |
 |---|---|---|
-| Planned test cases | 34 | 34 |
+| Planned test cases | 38 | 34 |
 | Measured average time per test (spike run) | **≈ 1.6 s** | **≈ 0.5 s** |
 | Typical flakiness sources | Rendering, timing, selectors | Network only |
 | Failure localisation | A page, often several layers deep | One endpoint and one field |
@@ -138,7 +140,7 @@ The plan has two purposes:
 - **(a)** UI tests are limited to journeys and rules that a user can see, with one test per rule and no combinatorial UI tests except the login CSV.
 - **(b)** All combinatorial and negative coverage of the service is pushed to the API layer.
 
-> `booking_validation.robot` (API-VAL-*) was added to the original brief so the API layer outnumbers the UI layer (approved 2026-12-09). The checkout transition tests UI-CHK-004…006 (backlog B-06) bring both layers to 34 tests; the API date-filter tests planned in B-09 put the API layer ahead again.
+> `booking_validation.robot` (API-VAL-*) was added to the original brief so the API layer outnumbers the UI layer (approved 2026-12-09). Backlog items B-06 and B-07 then added checkout-transition and product-detail tests, so the UI layer now has 38 tests against 34 API tests. Each new UI test covers one user-visible rule; no input combinations were added at UI level, so the reasoning above still holds.
 
 ### 5.3 Risk-based prioritisation
 
@@ -158,6 +160,7 @@ Likelihood and impact are scored 1 (low) to 3 (high). **Risk score = L × I.** P
 | R-10 | Wrong product images shown | 2 | 1 | 2 | P3 | UI-INV-006 |
 | R-11 | Slow login causes a timeout for real users | 2 | 1 | 2 | P3 | UI-LOGIN-003 |
 | R-12 | Defective build (problem_user) reaches customers | 3 | 2 | 6 | P2 | All `known-bug` tests |
+| R-13 | Product detail page shows a different product from the one chosen | 2 | 2 | 4 | P3 | UI-PROD-001…003 |
 
 ¹ Raised to P1 despite score 6 because the impact is financial, security-related or blocks all revenue (impact = 3 overrides).
 ² Raised from P3 to P2: security relevance (R-07); very high likelihood on a known-defective account (R-08).
@@ -175,7 +178,7 @@ Likelihood and impact are scored 1 (low) to 3 (high). **Risk score = L × I.** P
 | `known-bug` | Asserts the **correct** behaviour of a known, documented defect | Regression: `--skiponfailure known-bug` (shows SKIP + reason). Smoke: excluded |
 | `id:<test ID>` | The test's ID from §7, e.g. `id:UI-CHK-002`; exactly one per test, checked against the documentation and §7 by `tools/check_test_ids.py` | Running one test: `--include id:UI-CHK-002`; per-ID results in the report's tag statistics |
 | `issue-<n>` | GitHub issue tracking the defect; every `known-bug` test has one | Regression: `--tagstatlink` links it from the report |
-| Feature tags: `login`, `inventory`, `cart`, `checkout`, `auth`, `booking`, `validation` | Functional area | Running one area during development |
+| Feature tags: `login`, `inventory`, `product`, `cart`, `checkout`, `auth`, `booking`, `validation` | Functional area | Running one area during development |
 
 **Rules:**
 
@@ -208,6 +211,9 @@ stateDiagram-v2
     LoggedOut --> LoggedOut: invalid / locked login (error shown)
     Catalogue --> Catalogue: add / remove product (badge 0..n)
     Catalogue --> Cart: open cart
+    Catalogue --> Details: open product
+    Details --> Details: add to cart (badge +1)
+    Details --> Catalogue: back to products
     Cart --> Catalogue: continue shopping
     Cart --> Cart: remove product
     Cart --> Information: checkout
@@ -231,6 +237,7 @@ stateDiagram-v2
 | Information → Cart (cancel) | UI-CHK-004 |
 | Overview → Catalogue (cancel) | UI-CHK-005 |
 | Complete → Catalogue (back home, cart empty) | UI-CHK-006 |
+| Catalogue → Details → Catalogue (open product, add to cart, back) | UI-PROD-001…003 |
 | Catalogue → LoggedOut | UI-LOGIN-004 |
 
 ---
@@ -349,7 +356,16 @@ All rows: priority P2, tags `api, validation, regression, negative`, preconditio
 | API-VAL-013 | `totalprice` = 1 (above the boundary) | 200 | 200 | ✅ |
 | API-VAL-014 | `checkout` one day before `checkin` | 400 | 200 | 🐞 BUG-007 |
 
-**Totals:** UI 34 test cases (incl. 7 CSV rows) · API 34 test cases (incl. 14 CSV rows) · smoke 13 · known-bug 18 (5 UI, 13 API). Full run: 50 pass, 18 skip (known bugs), 0 fail.
+### 7.8 UI — Product detail (`product.robot`, new)
+
+| ID | Title | Pri | Tags | Type | Preconditions | Expected result | Status |
+|---|---|:-:|---|---|---|---|:-:|
+| UI-PROD-001 | Product details match the catalogue | P3 | ui, product, regression | Positive / consistency oracle | Logged in as standard_user | Detail page shows the clicked product's name and catalogue price, and a description | ✅ |
+| UI-PROD-002 | Every product opens its own detail page | P3 | ui, product, regression | Positive (all 6 products) | ″ | For each product, the detail page shows the product that was clicked | ✅ |
+| UI-PROD-003 | Product can be added to the cart from its detail page | P3 | ui, product, regression | State transition | ″ | Button turns into "Remove"; badge "1"; "Back to products" returns to the catalogue with the product still in the cart | ✅ |
+| UI-PROD-901 | Problem user opens the product that was clicked | P3 | ui, product, regression, known-bug | Defect detection | Logged in as problem_user | For each product, the detail page shows the product that was clicked | 🐞 BUG-009 |
+
+**Totals:** UI 38 test cases (incl. 7 CSV rows) · API 34 test cases (incl. 14 CSV rows) · smoke 13 · known-bug 19 (6 UI, 13 API). Full run: 53 pass, 19 skip (known bugs), 0 fail.
 
 ---
 
@@ -507,6 +523,7 @@ Screenshot / log.html link from CI run #…
 | [BUG-006](https://github.com/ola20sarumi/ecommerce-test-automation-robot/issues/6) | restful-booker: wrong types and date formats are accepted and stored corrupted (`null`, coerced `true`, `"0NaN-aN-aN"`) | Major / P2 | API-VAL-008…010 |
 | [BUG-007](https://github.com/ola20sarumi/ecommerce-test-automation-robot/issues/7) | restful-booker: negative price and check-out before check-in are accepted | Major / P2 | API-VAL-011, 014 |
 | [BUG-008](https://github.com/ola20sarumi/ecommerce-test-automation-robot/issues/8) | restful-booker: PUT / DELETE on a non-existent booking returns 405 instead of 404 | Minor / P4 | API-BOOK-015 |
+| [BUG-009](https://github.com/ola20sarumi/ecommerce-test-automation-robot/issues/9) | problem_user: clicking a product opens the detail page of a different product (the next product ID); Fleece Jacket opens "ITEM NOT FOUND" | Major / P2 | UI-PROD-901 |
 | Q-001 | restful-booker `POST /auth` with bad credentials answers **200** with `{"reason":"Bad credentials"}` instead of 401 | Observation (documented API behaviour) | API-AUTH-002 |
 | Q-002 | restful-booker `DELETE` answers **201 Created** instead of 200/204 | Observation | API-BOOK-006 |
 

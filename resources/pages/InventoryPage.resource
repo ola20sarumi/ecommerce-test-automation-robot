@@ -103,6 +103,12 @@ Add Every Product To Cart
     ${names}=    Get Product Names
     Add Products To Cart    @{names}
 
+Open Product Details
+    [Documentation]    Opens the detail page of the named product by clicking its name.
+    [Arguments]    ${product_name}
+    ${product}=    Product Card    ${product_name}
+    Click    ${product} >> ${INVENTORY_ITEM_NAME}
+
 Remove Product From Catalogue Page
     [Documentation]    Clicks "Remove" on the named product while on the catalogue page.
     [Arguments]    ${product_name}
