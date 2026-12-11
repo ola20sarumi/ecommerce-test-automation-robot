@@ -55,7 +55,7 @@ Checkout Requires All Customer Details
 Problem User Can Enter Their Last Name At Checkout
     [Documentation]    UI-CHK-901. KNOWN BUG (BUG-004): for problem_user typing in the Last Name field changes the
     ...    First Name field instead, so checkout cannot continue.
-    [Tags]    known-bug
+    [Tags]    known-bug    issue-4
     [Setup]    Open Checkout With One Product    ${PROBLEM_USER}
     ${customer}=    Generate Checkout Customer
     Enter Customer    ${customer}

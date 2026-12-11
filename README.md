@@ -87,6 +87,7 @@ The full strategy is in [`docs/TEST_PLAN.md`](docs/TEST_PLAN.md). This is the sh
 | `ui` / `api` | Layer; exactly one per test | Running one layer |
 | `negative` | Invalid input or unauthorised action | Reporting |
 | `known-bug` | Asserts the **correct** behaviour of a documented defect | Reported as **SKIP** with the real failure message (`--skiponfailure known-bug`); excluded from smoke |
+| `issue-<n>` | Links a `known-bug` test to its GitHub issue | Shown as a link in the report's tag statistics (`--tagstatlink` in the regression workflow) |
 | `login`, `inventory`, `cart`, `checkout`, `auth`, `booking`, `validation` | Feature area | Running one area while developing |
 
 How known bugs are handled: a `known-bug` test fails for the documented reason, so the report shows it as *skipped*, with a screenshot for UI tests. The nightly build stays green for known issues, but turns red for any **new** failure. If a bug is fixed, its test passes, which flags that the tag should be removed.
@@ -243,6 +244,8 @@ Severity and priority definitions are in [TEST_PLAN §10](docs/TEST_PLAN.md#10-d
 
 ### BUG-001 — Every product shows the same image (problem_user)
 
+**Issue:** [#1](https://github.com/ola20sarumi/ecommerce-test-automation-robot/issues/1)
+
 | Severity / Priority | Detected by | Environment |
 |---|---|---|
 | Trivial / P3 | UI-INV-901 `Problem User Sees The Correct Product Images` | saucedemo.com, Chromium, desktop |
@@ -257,6 +260,8 @@ Severity and priority definitions are in [TEST_PLAN §10](docs/TEST_PLAN.md#10-d
 
 ### BUG-002 — Sorting has no effect (problem_user)
 
+**Issue:** [#2](https://github.com/ola20sarumi/ecommerce-test-automation-robot/issues/2)
+
 | Severity / Priority | Detected by |
 |---|---|
 | Minor / P3 | UI-INV-902, UI-INV-903 |
@@ -270,6 +275,8 @@ Severity and priority definitions are in [TEST_PLAN §10](docs/TEST_PLAN.md#10-d
 
 ### BUG-003 — "Add to cart" does nothing for half the products (problem_user)
 
+**Issue:** [#3](https://github.com/ola20sarumi/ecommerce-test-automation-robot/issues/3)
+
 | Severity / Priority | Detected by |
 |---|---|
 | Major / P2 | UI-CART-901 `Problem User Can Add Every Product To The Cart` |
@@ -282,6 +289,8 @@ Severity and priority definitions are in [TEST_PLAN §10](docs/TEST_PLAN.md#10-d
 **Actual:** the badge shows **3**. Clicking **Add to cart** has no effect for *Sauce Labs Bolt T-Shirt*, *Sauce Labs Fleece Jacket* and *Test.allTheThings() T-Shirt (Red)*.
 
 ### BUG-004 — Typing a last name overwrites the first name at checkout (problem_user)
+
+**Issue:** [#4](https://github.com/ola20sarumi/ecommerce-test-automation-robot/issues/4)
 
 | Severity / Priority | Detected by |
 |---|---|
@@ -297,6 +306,8 @@ Severity and priority definitions are in [TEST_PLAN §10](docs/TEST_PLAN.md#10-d
 
 ### BUG-005 — Missing required booking fields cause a 500 server error (restful-booker)
 
+**Issue:** [#5](https://github.com/ola20sarumi/ecommerce-test-automation-robot/issues/5)
+
 | Severity / Priority | Detected by |
 |---|---|
 | Minor / P3 | API-VAL-001 … 007 |
@@ -306,6 +317,8 @@ Severity and priority definitions are in [TEST_PLAN §10](docs/TEST_PLAN.md#10-d
 **Actual:** `500 Internal Server Error` for all seven fields. Client errors are reported as server failures.
 
 ### BUG-006 — Invalid field types and formats are accepted and stored (restful-booker)
+
+**Issue:** [#6](https://github.com/ola20sarumi/ecommerce-test-automation-robot/issues/6)
 
 | Severity / Priority | Detected by |
 |---|---|
@@ -324,6 +337,8 @@ Severity and priority definitions are in [TEST_PLAN §10](docs/TEST_PLAN.md#10-d
 
 ### BUG-007 — Business rules for price and dates are not enforced (restful-booker)
 
+**Issue:** [#7](https://github.com/ola20sarumi/ecommerce-test-automation-robot/issues/7)
+
 | Severity / Priority | Detected by |
 |---|---|
 | Major / P2 | API-VAL-011, API-VAL-014 |
@@ -336,6 +351,8 @@ Severity and priority definitions are in [TEST_PLAN §10](docs/TEST_PLAN.md#10-d
 **Actual:** `200 OK`; both bookings are created. Boundary values 0 and 1 are correctly accepted (API-VAL-012, 013).
 
 ### BUG-008 — Updating a non-existent booking returns 405 instead of 404 (restful-booker)
+
+**Issue:** [#8](https://github.com/ola20sarumi/ecommerce-test-automation-robot/issues/8)
 
 | Severity / Priority | Detected by |
 |---|---|

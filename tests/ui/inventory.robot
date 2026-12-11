@@ -50,14 +50,14 @@ Every Product Shows Its Own Image
 
 Problem User Sees The Correct Product Images
     [Documentation]    UI-INV-901. KNOWN BUG (BUG-001): for problem_user every product shows the same placeholder image.
-    [Tags]    known-bug
+    [Tags]    known-bug    issue-1
     [Setup]    Open Shop As    ${PROBLEM_USER}
     Every Product Should Have A Unique Image
 
 Problem User Can Sort Products By Name From Z To A
     [Documentation]    UI-INV-902. KNOWN BUG (BUG-002): for problem_user choosing a sort
     ...    option does not re-order the products.
-    [Tags]    known-bug
+    [Tags]    known-bug    issue-2
     [Setup]    Open Shop As    ${PROBLEM_USER}
     Sort Products By    Name (Z to A)
     Product Names Should Be Sorted    descending
@@ -65,7 +65,7 @@ Problem User Can Sort Products By Name From Z To A
 Problem User Can Sort Products By Price From Low To High
     [Documentation]    UI-INV-903. KNOWN BUG (BUG-002): for problem_user choosing a sort
     ...    option does not re-order the products.
-    [Tags]    known-bug
+    [Tags]    known-bug    issue-2
     [Setup]    Open Shop As    ${PROBLEM_USER}
     Sort Products By    Price (low to high)
     Product Prices Should Be Sorted    ascending

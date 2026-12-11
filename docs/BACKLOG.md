@@ -13,7 +13,7 @@ Each item is sized to fit in one or a few focused commits.
 
 | ID | Item | Why | Size | Status |
 |---|---|---|:-:|:-:|
-| B-01 | Open a GitHub issue for each of BUG-001 to BUG-008 (using the bug template in TEST_PLAN §10.3) and link each from its `known-bug` test | Shows how defects are managed; the README bug reports then point at live issues | S | ☐ |
+| B-01 | Open a GitHub issue for each of BUG-001 to BUG-008 (using the bug template in TEST_PLAN §10.3) and link each from its `known-bug` test | Shows how defects are managed; the README bug reports then point at live issues | S | ☑ |
 | B-02 | Add Dependabot for pip and GitHub Actions | Pinned versions go stale; small, regular update pull requests | S | ☐ |
 | B-03 | Add a pre-commit hook running `robocop check` and `robocop format` | Catches lint problems before CI does | S | ☐ |
 | B-04 | Add test-ID tags (e.g. `id:UI-CHK-002`) alongside the documentation prefix | Lets you run a single test by ID (`--include id:UI-CHK-002`); traceability visible in the report's tag statistics | S | ☐ |

@@ -126,7 +126,7 @@ Delete With Invalid Auth Token Is Forbidden
 Updating A Non-Existent Booking Is Not Found
     [Documentation]    API-BOOK-015. KNOWN BUG (BUG-008): PUT on an id that does not exist should answer 404,
     ...    but restful-booker answers 405 Method Not Allowed.
-    [Tags]    negative    known-bug
+    [Tags]    negative    known-bug    issue-8
     ${replacement}=    Generate Booking Payload
     ${response}=    Try To Replace Booking    ${NON_EXISTENT_BOOKING_ID}    ${replacement}    token=${AUTH_TOKEN}
     Response Status Should Be    ${response}    404

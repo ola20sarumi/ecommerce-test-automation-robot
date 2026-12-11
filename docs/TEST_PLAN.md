@@ -173,6 +173,7 @@ Likelihood and impact are scored 1 (low) to 3 (high). **Risk score = L × I.** P
 | `ui` / `api` | Layer; exactly one per test | Running one layer: `--include api` |
 | `negative` | Invalid input or unauthorised action | Reporting the share of negative coverage |
 | `known-bug` | Asserts the **correct** behaviour of a known, documented defect | Regression: `--skiponfailure known-bug` (shows SKIP + reason). Smoke: excluded |
+| `issue-<n>` | GitHub issue tracking the defect; every `known-bug` test has one | Regression: `--tagstatlink` links it from the report |
 | Feature tags: `login`, `inventory`, `cart`, `checkout`, `auth`, `booking`, `validation` | Functional area | Running one area during development |
 
 **Rules:**
@@ -492,14 +493,14 @@ Screenshot / log.html link from CI run #…
 
 | ID | Summary | Severity / Priority | Detected by |
 |---|---|---|---|
-| BUG-001 | problem_user: all 6 products show the same placeholder image (`sl-404…jpg`) | Trivial / P3 | UI-INV-901 |
-| BUG-002 | problem_user: choosing a sort option does not re-order the products (name and price) | Minor / P3 | UI-INV-902, 903 |
-| BUG-003 | problem_user: "Add to cart" does nothing for Bolt T-Shirt, Fleece Jacket and Test.allTheThings() T-Shirt (Red); badge shows 3 after adding all 6 | Major / P2 | UI-CART-901 |
-| BUG-004 | problem_user: typing in "Last Name" overwrites "First Name" (First Name shows the last name; Last Name stays empty), so checkout cannot continue | Critical / P1 | UI-CHK-901 |
-| BUG-005 | restful-booker: a missing required booking field returns 500 instead of 400 | Minor / P3 | API-VAL-001…007 |
-| BUG-006 | restful-booker: wrong types and date formats are accepted and stored corrupted (`null`, coerced `true`, `"0NaN-aN-aN"`) | Major / P2 | API-VAL-008…010 |
-| BUG-007 | restful-booker: negative price and check-out before check-in are accepted | Major / P2 | API-VAL-011, 014 |
-| BUG-008 | restful-booker: PUT / DELETE on a non-existent booking returns 405 instead of 404 | Minor / P4 | API-BOOK-015 |
+| [BUG-001](https://github.com/ola20sarumi/ecommerce-test-automation-robot/issues/1) | problem_user: all 6 products show the same placeholder image (`sl-404…jpg`) | Trivial / P3 | UI-INV-901 |
+| [BUG-002](https://github.com/ola20sarumi/ecommerce-test-automation-robot/issues/2) | problem_user: choosing a sort option does not re-order the products (name and price) | Minor / P3 | UI-INV-902, 903 |
+| [BUG-003](https://github.com/ola20sarumi/ecommerce-test-automation-robot/issues/3) | problem_user: "Add to cart" does nothing for Bolt T-Shirt, Fleece Jacket and Test.allTheThings() T-Shirt (Red); badge shows 3 after adding all 6 | Major / P2 | UI-CART-901 |
+| [BUG-004](https://github.com/ola20sarumi/ecommerce-test-automation-robot/issues/4) | problem_user: typing in "Last Name" overwrites "First Name" (First Name shows the last name; Last Name stays empty), so checkout cannot continue | Critical / P1 | UI-CHK-901 |
+| [BUG-005](https://github.com/ola20sarumi/ecommerce-test-automation-robot/issues/5) | restful-booker: a missing required booking field returns 500 instead of 400 | Minor / P3 | API-VAL-001…007 |
+| [BUG-006](https://github.com/ola20sarumi/ecommerce-test-automation-robot/issues/6) | restful-booker: wrong types and date formats are accepted and stored corrupted (`null`, coerced `true`, `"0NaN-aN-aN"`) | Major / P2 | API-VAL-008…010 |
+| [BUG-007](https://github.com/ola20sarumi/ecommerce-test-automation-robot/issues/7) | restful-booker: negative price and check-out before check-in are accepted | Major / P2 | API-VAL-011, 014 |
+| [BUG-008](https://github.com/ola20sarumi/ecommerce-test-automation-robot/issues/8) | restful-booker: PUT / DELETE on a non-existent booking returns 405 instead of 404 | Minor / P4 | API-BOOK-015 |
 | Q-001 | restful-booker `POST /auth` with bad credentials answers **200** with `{"reason":"Bad credentials"}` instead of 401 | Observation (documented API behaviour) | API-AUTH-002 |
 | Q-002 | restful-booker `DELETE` answers **201 Created** instead of 200/204 | Observation | API-BOOK-006 |
 

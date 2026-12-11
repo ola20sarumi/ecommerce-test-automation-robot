@@ -73,6 +73,7 @@ jobs:
           -v "BROWSER:$TEST_BROWSER"
           -v HEADLESS:True
           --skiponfailure known-bug
+          --tagstatlink "issue-*:https://github.com/ola20sarumi/ecommerce-test-automation-robot/issues/%1:GitHub issue #%1"
           --outputdir results
           tests
 
