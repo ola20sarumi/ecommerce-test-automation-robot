@@ -17,7 +17,7 @@ Each item is sized to fit in one or a few focused commits.
 | B-02 | Add Dependabot for pip and GitHub Actions | Pinned versions go stale; small, regular update pull requests | S | ☑ |
 | B-03 | Add a pre-commit hook running `robocop check` and `robocop format` | Catches lint problems before CI does | S | ☑ |
 | B-04 | Add test-ID tags (e.g. `id:UI-CHK-002`) alongside the documentation prefix | Lets you run a single test by ID (`--include id:UI-CHK-002`); traceability visible in the report's tag statistics | S | ☑ |
-| B-05 | Link the smoke results artifact from the job summary, or publish the smoke report as well | Faster access to failure evidence | S | ☐ |
+| B-05 | Link the smoke results artifact from the job summary, or publish the smoke report as well | Faster access to failure evidence | S | ☑ |
 
 ## Week 2: coverage gaps named in the test plan
 

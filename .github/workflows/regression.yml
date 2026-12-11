@@ -77,27 +77,29 @@ jobs:
           --outputdir results
           tests
 
-      - name: Write job summary
-        if: ${{ !cancelled() }}
-        run: |
-          python - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
-          import os
-          from robot.api import ExecutionResult
-          result = ExecutionResult("results/output.xml")
-          total = result.statistics.total
-          print(f"### Regression results ({os.environ['TEST_BROWSER']}, {os.environ['TEST_ENV']})")
-          print("| Passed | Failed | Skipped (known bugs) | Elapsed |")
-          print("|---|---|---|---|")
-          print(f"| {total.passed} | {total.failed} | {total.skipped} | {result.suite.elapsed_time} |")
-          EOF
-
       - name: Upload results
+        id: upload
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
           name: regression-results-${{ github.run_number }}
           path: results/
           retention-days: 30
+
+      # After the upload, so the summary can link straight to the results.
+      # The report site is only published from main.
+      - name: Write job summary
+        if: ${{ !cancelled() }}
+        env:
+          ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
+          REPORT_URL: ${{ github.ref == 'refs/heads/main' && format('https://{0}.github.io/{1}/', github.repository_owner, github.event.repository.name) || '' }}
+        run: >
+          python tools/write_job_summary.py results/output.xml
+          --title "Regression results ($TEST_BROWSER, $TEST_ENV)"
+          --skipped-label "Skipped (known bugs)"
+          --artifact-url "$ARTIFACT_URL"
+          --report-url "$REPORT_URL"
+          >> "$GITHUB_STEP_SUMMARY"
 
       - name: Build report site
         if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}

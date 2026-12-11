@@ -85,22 +85,22 @@ jobs:
           --outputdir results
           tests
 
-      - name: Write job summary
-        if: ${{ !cancelled() }}
-        run: |
-          python - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
-          from robot.api import ExecutionResult
-          stats = ExecutionResult("results/output.xml").statistics.total
-          print("### Smoke results")
-          print("| Passed | Failed | Skipped |")
-          print("|---|---|---|")
-          print(f"| {stats.passed} | {stats.failed} | {stats.skipped} |")
-          EOF
-
       - name: Upload results
+        id: upload
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
           name: smoke-results-${{ github.run_number }}
           path: results/
           retention-days: 14
+
+      # After the upload, so the summary can link straight to the results.
+      - name: Write job summary
+        if: ${{ !cancelled() }}
+        env:
+          ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
+        run: >
+          python tools/write_job_summary.py results/output.xml
+          --title "Smoke results"
+          --artifact-url "$ARTIFACT_URL"
+          >> "$GITHUB_STEP_SUMMARY"
