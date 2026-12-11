@@ -100,6 +100,7 @@ flowchart LR
 | `tests/ui/checkout.robot` | End-to-end purchase, price/tax/total calculation, form validation, problem_user form defect |
 | `tests/api/auth.robot` | Token creation, bad credentials |
 | `tests/api/booking_crud.robot` | Create / get / PUT / PATCH / delete, authorisation (403) and not-found (404) cases |
+| `tests/api/booking_filter.robot` | Date filters on `GET /booking`: day before / same day / day after a booking's own dates, and an unreadable date *(added by backlog B-09)* |
 | `tests/api/booking_validation.robot` | Data-driven invalid and boundary booking payloads *(added by this plan to strengthen the API layer, see TEST_PLAN §5.2)* |
 | `resources/common.resource` | Suite/test setup and teardown, screenshot on failure, shared assertions such as `List Should Be Sorted`. UI suites import **only** this file |
 | `resources/pages/*.resource` | One page object per screen: locators in `*** Variables ***`, actions and checks in `*** Keywords ***` |

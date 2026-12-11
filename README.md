@@ -11,7 +11,7 @@
 
 UI and API test automation framework built with **Robot Framework**. It tests an e-commerce web shop ([SauceDemo](https://www.saucedemo.com)) through the browser and a booking REST service ([restful-booker](https://restful-booker.herokuapp.com)) through its API.
 
-**80 automated tests** (46 UI, 34 API) · **13 smoke tests in ~15 s** · **17 defects found and documented** · lint-clean · runs in parallel, in Docker and in GitHub Actions.
+**87 automated tests** (46 UI, 41 API) · **13 smoke tests in ~15 s** · **20 defects found and documented** · lint-clean · runs in parallel, in Docker and in GitHub Actions.
 
 ---
 
@@ -64,7 +64,7 @@ The full strategy is in [`docs/TEST_PLAN.md`](docs/TEST_PLAN.md). This is the sh
 | API booking CRUD, authorisation (403), not found (404), list and filter | 16 | Core data contract: status codes, fields, types |
 | API input validation and boundary values (data-driven) | 14 | Negative and boundary coverage belongs at the cheapest layer |
 
-**Test pyramid.** There are 46 UI tests (14 of them detect planted defects) and 34 API tests, but every combinatorial and negative check of the service sits at the API layer; each UI test covers one user-visible rule. An API test runs in ~0.5 s against ~1.6 s for a UI test, and it has one source of flakiness (the network) instead of three. SauceDemo has no public API, so its business rules can only be checked through the UI. Those UI tests are kept to one per rule, and all combinatorial negative testing is done at API level.
+**Test pyramid.** There are 46 UI tests (14 of them detect planted defects) and 41 API tests, but every combinatorial and negative check of the service sits at the API layer; each UI test covers one user-visible rule. An API test runs in ~0.5 s against ~1.6 s for a UI test, and it has one source of flakiness (the network) instead of three. SauceDemo has no public API, so its business rules can only be checked through the UI. Those UI tests are kept to one per rule, and all combinatorial negative testing is done at API level.
 
 **Techniques used:** equivalence partitioning (credential and payload classes), boundary value analysis (price −1 / 0 / 1, cart badge 0 → 1 → 0, check-out before check-in), state transitions (checkout flow), decision table (token valid/invalid/missing × PUT/PATCH/DELETE), and error guessing (problem_user).
 
@@ -89,7 +89,7 @@ The full strategy is in [`docs/TEST_PLAN.md`](docs/TEST_PLAN.md). This is the sh
 | `known-bug` | Asserts the **correct** behaviour of a documented defect | Reported as **SKIP** with the real failure message (`--skiponfailure known-bug`); excluded from smoke |
 | `id:<test ID>` | The test's ID from the test plan, e.g. `id:UI-CHK-002`; exactly one per test | Running one test: `--include id:UI-CHK-002`; traceability in the report's tag statistics |
 | `issue-<n>` | Links a `known-bug` test to its GitHub issue | Shown as a link in the report's tag statistics (`--tagstatlink` in the regression workflow) |
-| `login`, `inventory`, `product`, `cart`, `checkout`, `auth`, `booking`, `validation` | Feature area | Running one area while developing |
+| `login`, `inventory`, `product`, `cart`, `checkout`, `auth`, `booking`, `filter`, `validation` | Feature area | Running one area while developing |
 
 How known bugs are handled: a `known-bug` test fails for the documented reason, so the report shows it as *skipped*, with a screenshot for UI tests. The nightly build stays green for known issues, but turns red for any **new** failure. If a bug is fixed, its test passes, which flags that the tag should be removed.
 
@@ -127,7 +127,8 @@ ecommerce-test-automation-robot/
 │   └── api/
 │       ├── auth.robot             # token creation, bad credentials
 │       ├── booking_crud.robot     # create/get/PUT/PATCH/delete, 403s, 404s, list/filter
-│       └── booking_validation.robot  # data-driven from data/invalid_bookings.csv
+│       ├── booking_validation.robot  # data-driven from data/invalid_bookings.csv
+│       └── booking_filter.robot   # date filters on GET /booking (boundary values)
 ├── resources/                     # HOW it is tested: locators, endpoints, assertions
 │   ├── common.resource            # browser lifecycle, screenshot on failure, shared checks
 │   ├── pages/                     # Page Objects, one per screen
@@ -246,7 +247,7 @@ Results are written to `results/`: open `report.html` for the summary and `log.h
 
 ## Bugs found
 
-The suite detects **17 defects**. The UI defects are deliberately planted in SauceDemo's `problem_user`, `error_user` and `visual_user` accounts. The API defects are real gaps in restful-booker's input validation. Each one is covered by a test tagged `known-bug`.
+The suite detects **20 defects**. The UI defects are deliberately planted in SauceDemo's `problem_user`, `error_user` and `visual_user` accounts. The API defects are real gaps in restful-booker's input validation. Each one is covered by a test tagged `known-bug`.
 
 Severity and priority definitions are in [TEST_PLAN §10](docs/TEST_PLAN.md#10-defect-management).
 
@@ -504,6 +505,42 @@ Severity and priority definitions are in [TEST_PLAN §10](docs/TEST_PLAN.md#10-d
 
 **Expected:** the catalogue shows the same backpack photo as the product page.
 **Actual:** the catalogue shows the placeholder image (`/assets/sl-404-*.jpg`); the product page shows the real photo.
+
+### BUG-018 — The check-in filter leaves out bookings starting on that date (restful-booker)
+
+**Issue:** [#18](https://github.com/ola20sarumi/ecommerce-test-automation-robot/issues/18)
+
+| Severity / Priority | Detected by |
+|---|---|
+| Minor / P3 | API-FLT-002 `Check-In Filter Includes Bookings Starting On The Date` |
+
+**Steps:** create a booking with check-in `2031-03-10`, then call `GET /booking?checkin=2031-03-10`.
+**Expected:** the booking is returned. The API documentation says the filter returns bookings with a check-in date "greater than or equal to" the given date.
+**Actual:** it is not returned. Only bookings checking in strictly *after* the date are returned (`checkin=2031-03-09` does return it).
+
+### BUG-019 — The check-out filter works the wrong way round (restful-booker)
+
+**Issue:** [#19](https://github.com/ola20sarumi/ecommerce-test-automation-robot/issues/19)
+
+| Severity / Priority | Detected by |
+|---|---|
+| Major / P2 | API-FLT-004, API-FLT-006 |
+
+**Steps:** create a booking with check-out `2031-03-14`, then call `GET /booking?checkout=` with `2031-03-13`, `2031-03-14` and `2031-03-15`.
+**Expected:** returned for `2031-03-13` and `2031-03-14`, not for `2031-03-15` (documented as "greater than or equal to").
+**Actual:** not returned for `2031-03-13`, returned for `2031-03-14` and `2031-03-15`. The filter returns bookings that check out on or **before** the date, so a client searching for bookings still running after a date gets the opposite set.
+
+### BUG-020 — An unreadable filter date causes a 500 server error (restful-booker)
+
+**Issue:** [#20](https://github.com/ola20sarumi/ecommerce-test-automation-robot/issues/20)
+
+| Severity / Priority | Detected by |
+|---|---|
+| Minor / P3 | API-FLT-007 `Badly Formatted Filter Date Is Rejected` |
+
+**Steps:** call `GET /booking?checkin=31/12/2027` (also `2027-13-01` or `abc`, and the same for `checkout`).
+**Expected:** `400 Bad Request`; the documentation says the format must be CCYY-MM-DD.
+**Actual:** `500 Internal Server Error`. Dates in another format that can still be parsed, such as `10/03/2031` or `2027-1-5`, are accepted silently and interpreted, so a client gets no warning that its format is wrong.
 
 Also seen for `visual_user`, but not tested functionally: the cart icon and the **Checkout** button are drawn in the wrong place. The screenshot checks planned in backlog item B-16 are meant to catch these.
 

@@ -114,7 +114,7 @@ The plan has two purposes:
 | **Functional – positive** | Every feature | Sort by price low→high |
 | **Functional – negative** | Login, checkout form, API auth and validation | Locked-out user, PUT without token |
 | **Data-driven** | Invalid logins (CSV), invalid booking payloads (CSV) | UI-LOGIN-101…107, API-VAL-001…014 |
-| **Smoke** | ~16% of tests (13 of 80), one per critical path | Tag `smoke`; runs on every push in < 3 min |
+| **Smoke** | ~15% of tests (13 of 87), one per critical path | Tag `smoke`; runs on every push in < 3 min |
 | **Regression** | All tests | Tag `regression`; nightly |
 | **Known-defect detection** | problem_user checks, API validation gaps | Tag `known-bug`; reported as SKIP (see §5.4) |
 
@@ -122,7 +122,7 @@ The plan has two purposes:
 
 | | UI (SauceDemo) | API (restful-booker) |
 |---|---|---|
-| Planned test cases | 46 | 34 |
+| Planned test cases | 46 | 41 |
 | Measured average time per test (spike run) | **≈ 1.6 s** | **≈ 0.5 s** |
 | Typical flakiness sources | Rendering, timing, selectors | Network only |
 | Failure localisation | A page, often several layers deep | One endpoint and one field |
@@ -139,7 +139,7 @@ The plan has two purposes:
 - **(a)** UI tests are limited to journeys and rules that a user can see, with one test per rule and no combinatorial UI tests except the login CSV.
 - **(b)** All combinatorial and negative coverage of the service is pushed to the API layer.
 
-> `booking_validation.robot` (API-VAL-*) was added to the original brief so the API layer outnumbers the UI layer (approved 2026-12-09). Backlog items B-06 to B-08 then added checkout-transition, product-detail and defect-detection tests for error_user and visual_user, so the UI layer now has 46 tests against 34 API tests. Each new UI test covers one user-visible rule (14 of the 46 detect planted defects); no input combinations were added at UI level, so the reasoning above still holds.
+> `booking_validation.robot` (API-VAL-*) was added to the original brief so the API layer outnumbers the UI layer (approved 2026-12-09). Backlog items B-06 to B-08 then added checkout-transition, product-detail and defect-detection tests for error_user and visual_user, so the UI layer now has 46 tests; B-09 added the date-filter tests, bringing the API layer to 41. Each new UI test covers one user-visible rule (14 of the 46 detect planted defects); no input combinations were added at UI level, so the reasoning above still holds.
 
 ### 5.3 Risk-based prioritisation
 
@@ -177,7 +177,7 @@ Likelihood and impact are scored 1 (low) to 3 (high). **Risk score = L × I.** P
 | `known-bug` | Asserts the **correct** behaviour of a known, documented defect | Regression: `--skiponfailure known-bug` (shows SKIP + reason). Smoke: excluded |
 | `id:<test ID>` | The test's ID from §7, e.g. `id:UI-CHK-002`; exactly one per test, checked against the documentation and §7 by `tools/check_test_ids.py` | Running one test: `--include id:UI-CHK-002`; per-ID results in the report's tag statistics |
 | `issue-<n>` | GitHub issue tracking the defect; every `known-bug` test has one | Regression: `--tagstatlink` links it from the report |
-| Feature tags: `login`, `inventory`, `product`, `cart`, `checkout`, `auth`, `booking`, `validation` | Functional area | Running one area during development |
+| Feature tags: `login`, `inventory`, `product`, `cart`, `checkout`, `auth`, `booking`, `filter`, `validation` | Functional area | Running one area during development |
 
 **Rules:**
 
@@ -195,6 +195,7 @@ Likelihood and impact are scored 1 (low) to 3 (high). **Risk score = L × I.** P
 | **Equivalence partitioning** | Booking payload | Valid complete · each required field missing (7 classes) · wrong type for number/boolean · invalid date format (API-VAL-001…010) |
 | **Boundary value analysis** | Booking `totalprice` | −1 (below the lower bound), 0 (on the bound), 1 (just above). API-VAL-011…013 |
 | **Boundary value analysis** | Booking dates | checkout one day *before* checkin (invalid) vs checkout one day *after* (valid). API-VAL-014 vs API-BOOK-001 |
+| **Boundary value analysis** | Date filters on `GET /booking` | Filter on the day before, the same day and the day after a booking's own check-in / check-out date; the documented rule is "greater than or equal to". API-FLT-001…006 |
 | **Boundary value analysis** | Cart badge | 0 items (badge hidden) → 1 item (badge "1") → back to 0 (hidden). UI-CART-001, UI-CART-004 |
 | **State transition testing** | Checkout flow | See diagram below |
 | **Decision table** | Write authorisation | Token {valid, invalid, missing} × operation {PUT, PATCH, DELETE}: only "valid" may succeed |
@@ -372,7 +373,21 @@ All rows: priority P2, tags `api, validation, regression, negative`, preconditio
 | UI-PROD-902 | Visual user sees the real prices in the catalogue | P2 | ui, product, regression, known-bug | Defect detection / consistency oracle | Logged in as visual_user | Each catalogue price equals the detail page price | 🐞 BUG-016 |
 | UI-PROD-903 | Visual user sees the real product images in the catalogue | P3 | ui, product, regression, known-bug | Defect detection / consistency oracle | ″ | Each catalogue image equals the detail page image | 🐞 BUG-017 |
 
-**Totals:** UI 46 test cases (incl. 7 CSV rows) · API 34 test cases (incl. 14 CSV rows) · smoke 13 · known-bug 27 (14 UI, 13 API). Full run: 53 pass, 27 skip (known bugs), 0 fail.
+### 7.9 API — Booking date filters (`booking_filter.robot`, new)
+
+Expected results follow the API documentation for `GET /booking`: *"Return bookings that have a checkin date greater than or equal to the set checkin date"*, and the same wording for `checkout`. Each test creates its own booking and filters relative to that booking's date.
+
+| ID | Title | Pri | Tags | Type | Preconditions | Expected result | Status |
+|---|---|:-:|---|---|---|---|:-:|
+| API-FLT-001 | Check-in filter includes bookings starting after the date | P2 | api, booking, filter, regression | BVA (day before) | Own booking | `checkin` = booking check-in − 1 day → booking returned | ✅ |
+| API-FLT-002 | Check-in filter includes bookings starting on the date | P2 | api, booking, filter, regression, known-bug | BVA (same day) | ″ | `checkin` = booking check-in → booking returned | 🐞 BUG-018 |
+| API-FLT-003 | Check-in filter excludes bookings starting before the date | P2 | api, booking, filter, regression | BVA (day after) | ″ | `checkin` = booking check-in + 1 day → booking not returned | ✅ |
+| API-FLT-004 | Check-out filter includes bookings ending after the date | P2 | api, booking, filter, regression, known-bug | BVA (day before) | ″ | `checkout` = booking check-out − 1 day → booking returned | 🐞 BUG-019 |
+| API-FLT-005 | Check-out filter includes bookings ending on the date | P2 | api, booking, filter, regression | BVA (same day) | ″ | `checkout` = booking check-out → booking returned | ✅ |
+| API-FLT-006 | Check-out filter excludes bookings ending before the date | P2 | api, booking, filter, regression, known-bug | BVA (day after) | ″ | `checkout` = booking check-out + 1 day → booking not returned | 🐞 BUG-019 |
+| API-FLT-007 | Badly formatted filter date is rejected | P3 | api, booking, filter, regression, negative, known-bug | Negative | None | `checkin=31/12/2027` → 400 | 🐞 BUG-020 |
+
+**Totals:** UI 46 test cases (incl. 7 CSV rows) · API 41 test cases (incl. 14 CSV rows) · smoke 13 · known-bug 31 (14 UI, 17 API). Full run: 56 pass, 31 skip (known bugs), 0 fail.
 
 ---
 
@@ -539,6 +554,9 @@ Screenshot / log.html link from CI run #…
 | [BUG-015](https://github.com/ola20sarumi/ecommerce-test-automation-robot/issues/15) | error_user: "Finish" on the order overview does nothing, so no order can be placed | Critical / P1 | UI-CHK-904 |
 | [BUG-016](https://github.com/ola20sarumi/ecommerce-test-automation-robot/issues/16) | visual_user: catalogue prices are wrong and change on every login; detail page and cart show the real price | Critical / P1 | UI-PROD-902 |
 | [BUG-017](https://github.com/ola20sarumi/ecommerce-test-automation-robot/issues/17) | visual_user: Sauce Labs Backpack shows the placeholder image in the catalogue | Trivial / P3 | UI-PROD-903 |
+| [BUG-018](https://github.com/ola20sarumi/ecommerce-test-automation-robot/issues/18) | restful-booker: `GET /booking?checkin=` leaves out bookings that check in on that date; documented as "greater than or equal to" | Minor / P3 | API-FLT-002 |
+| [BUG-019](https://github.com/ola20sarumi/ecommerce-test-automation-robot/issues/19) | restful-booker: `GET /booking?checkout=` returns bookings that check out on or *before* the date; documented as "greater than or equal to" | Major / P2 | API-FLT-004, 006 |
+| [BUG-020](https://github.com/ola20sarumi/ecommerce-test-automation-robot/issues/20) | restful-booker: an unreadable filter date (e.g. `checkin=31/12/2027`) returns 500 instead of 400 | Minor / P3 | API-FLT-007 |
 | Q-001 | restful-booker `POST /auth` with bad credentials answers **200** with `{"reason":"Bad credentials"}` instead of 401 | Observation (documented API behaviour) | API-AUTH-002 |
 | Q-002 | restful-booker `DELETE` answers **201 Created** instead of 200/204 | Observation | API-BOOK-006 |
 

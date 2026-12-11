@@ -106,6 +106,13 @@ Get Booking Ids
     ${response}=    GET On Session    ${API_SESSION}    /booking    params=${filters}    expected_status=200
     RETURN    ${response.json()}
 
+Try To Get Booking Ids
+    [Documentation]    Calls ``GET /booking`` with optional filters, without asserting the status;
+    ...    returns the response.
+    [Arguments]    &{filters}
+    ${response}=    GET On Session    ${API_SESSION}    /booking    params=${filters}    expected_status=any
+    RETURN    ${response}
+
 Get Booking
     [Documentation]    Calls ``GET /booking/{id}`` and returns the booking.
     [Arguments]    ${booking_id}
@@ -207,9 +214,34 @@ Booking Id List Should Be Valid
 
 Booking Id List Should Contain
     [Documentation]    Verifies the booking id appears in a ``GET /booking`` result.
-    [Arguments]    ${entries}    ${booking_id}
+    [Arguments]    ${entries}    ${booking_id}    ${msg}=${NONE}
     ${ids}=    Evaluate    [entry['bookingid'] for entry in $entries]
-    List Should Contain Value    ${ids}    ${booking_id}
+    List Should Contain Value    ${ids}    ${booking_id}    msg=${msg}
+
+Booking Id List Should Not Contain
+    [Documentation]    Verifies the booking id does not appear in a ``GET /booking`` result.
+    [Arguments]    ${entries}    ${booking_id}    ${msg}=${NONE}
+    ${ids}=    Evaluate    [entry['bookingid'] for entry in $entries]
+    List Should Not Contain Value    ${ids}    ${booking_id}    msg=${msg}
+
+Date Filter Should Treat Booking As
+    [Documentation]    Creates a booking, then calls ``GET /booking`` with the ``filter`` parameter
+    ...    (``checkin`` or ``checkout``) set to the booking's own date of that kind moved by ``days``
+    ...    (-1, 0 or 1), and verifies the booking is ``included`` or ``excluded`` in the result.
+    [Arguments]    ${filter}    ${days}    ${expected}
+    ${booking_id}    ${payload}=    Create Random Booking
+    VAR    ${booking_date}=    ${payload}[bookingdates][${filter}]
+    ${filter_date}=    Evaluate
+    ...    (datetime.date.fromisoformat($booking_date) + datetime.timedelta(days=int($days))).isoformat()
+    ...    modules=datetime
+    VAR    &{params}=    ${filter}=${filter_date}
+    ${entries}=    Get Booking Ids    &{params}
+    VAR    ${context}=    booking ${booking_id} with ${filter} ${booking_date}, filter ?${filter}=${filter_date}
+    IF    $expected == 'included'
+        Booking Id List Should Contain    ${entries}    ${booking_id}    msg=Expected ${context} to include it.
+    ELSE
+        Booking Id List Should Not Contain    ${entries}    ${booking_id}    msg=Expected ${context} to exclude it.
+    END
 
 Booking Should Match
     [Documentation]    Verifies every field of a booking equals the expected values.
