@@ -11,7 +11,7 @@
 
 UI and API test automation framework built with **Robot Framework**. It tests an e-commerce web shop ([SauceDemo](https://www.saucedemo.com)) through the browser and a booking REST service ([restful-booker](https://restful-booker.herokuapp.com)) through its API.
 
-**72 automated tests** (38 UI, 34 API) · **13 smoke tests in ~15 s** · **9 defects found and documented** · lint-clean · runs in parallel, in Docker and in GitHub Actions.
+**80 automated tests** (46 UI, 34 API) · **13 smoke tests in ~15 s** · **17 defects found and documented** · lint-clean · runs in parallel, in Docker and in GitHub Actions.
 
 ---
 
@@ -64,7 +64,7 @@ The full strategy is in [`docs/TEST_PLAN.md`](docs/TEST_PLAN.md). This is the sh
 | API booking CRUD, authorisation (403), not found (404), list and filter | 16 | Core data contract: status codes, fields, types |
 | API input validation and boundary values (data-driven) | 14 | Negative and boundary coverage belongs at the cheapest layer |
 
-**Test pyramid.** There are 38 UI tests and 34 API tests, but every combinatorial and negative check of the service sits at the API layer; each UI test covers one user-visible rule. An API test runs in ~0.5 s against ~1.6 s for a UI test, and it has one source of flakiness (the network) instead of three. SauceDemo has no public API, so its business rules can only be checked through the UI. Those UI tests are kept to one per rule, and all combinatorial negative testing is done at API level.
+**Test pyramid.** There are 46 UI tests (14 of them detect planted defects) and 34 API tests, but every combinatorial and negative check of the service sits at the API layer; each UI test covers one user-visible rule. An API test runs in ~0.5 s against ~1.6 s for a UI test, and it has one source of flakiness (the network) instead of three. SauceDemo has no public API, so its business rules can only be checked through the UI. Those UI tests are kept to one per rule, and all combinatorial negative testing is done at API level.
 
 **Techniques used:** equivalence partitioning (credential and payload classes), boundary value analysis (price −1 / 0 / 1, cart badge 0 → 1 → 0, check-out before check-in), state transitions (checkout flow), decision table (token valid/invalid/missing × PUT/PATCH/DELETE), and error guessing (problem_user).
 
@@ -121,7 +121,7 @@ ecommerce-test-automation-robot/
 │   │   ├── login.robot            # valid, locked-out, slow login, logout
 │   │   ├── invalid_login.robot    # data-driven from data/invalid_logins.csv
 │   │   ├── inventory.robot        # listing, sorting, problem_user catalogue bugs
-│   │   ├── product.robot          # product detail page, problem_user wrong-product bug
+│   │   ├── product.robot          # product detail page, problem_user and visual_user catalogue bugs
 │   │   ├── cart.robot             # add/remove, badge, contents
 │   │   └── checkout.robot         # end-to-end purchase, price/tax/total, validation
 │   └── api/
@@ -246,7 +246,7 @@ Results are written to `results/`: open `report.html` for the summary and `log.h
 
 ## Bugs found
 
-The suite detects **9 defects**. The UI defects are deliberately planted in SauceDemo's `problem_user` account. The API defects are real gaps in restful-booker's input validation. Each one is covered by a test tagged `known-bug`.
+The suite detects **17 defects**. The UI defects are deliberately planted in SauceDemo's `problem_user`, `error_user` and `visual_user` accounts. The API defects are real gaps in restful-booker's input validation. Each one is covered by a test tagged `known-bug`.
 
 Severity and priority definitions are in [TEST_PLAN §10](docs/TEST_PLAN.md#10-defect-management).
 
@@ -384,6 +384,128 @@ Severity and priority definitions are in [TEST_PLAN §10](docs/TEST_PLAN.md#10-d
 
 **Expected:** each click opens the detail page of the product that was clicked.
 **Actual:** every click opens the product with the next ID instead: *Sauce Labs Backpack* opens *Sauce Labs Fleece Jacket*, *Sauce Labs Bike Light* opens *Sauce Labs Bolt T-Shirt*, and so on. *Sauce Labs Fleece Jacket* opens `inventory-item.html?id=6`, which shows **ITEM NOT FOUND**.
+
+### BUG-010 — Sorting shows an error and has no effect (error_user)
+
+**Issue:** [#10](https://github.com/ola20sarumi/ecommerce-test-automation-robot/issues/10)
+
+| Severity / Priority | Detected by |
+|---|---|
+| Minor / P3 | UI-INV-904 `Error User Can Sort Products By Name From Z To A` |
+
+**Steps:**
+1. Log in as `error_user`.
+2. Choose **Name (Z to A)** in the sort dropdown.
+
+**Expected:** products are re-ordered by name, descending.
+**Actual:** an alert says "Sorting is broken! This error has been reported to Backtrace." and the list stays in A→Z order.
+
+### BUG-011 — "Add to cart" does nothing for half the products (error_user)
+
+**Issue:** [#11](https://github.com/ola20sarumi/ecommerce-test-automation-robot/issues/11)
+
+| Severity / Priority | Detected by |
+|---|---|
+| Major / P2 | UI-CART-902 `Error User Can Add Every Product To The Cart` |
+
+**Steps:**
+1. Log in as `error_user`.
+2. Click **Add to cart** on each of the 6 products.
+
+**Expected:** the cart badge shows 6.
+**Actual:** the badge shows **3**. The button has no effect for *Sauce Labs Bolt T-Shirt*, *Sauce Labs Fleece Jacket* and *Test.allTheThings() T-Shirt (Red)*.
+
+### BUG-012 — "Remove" on the catalogue page does nothing (error_user)
+
+**Issue:** [#12](https://github.com/ola20sarumi/ecommerce-test-automation-robot/issues/12)
+
+| Severity / Priority | Detected by |
+|---|---|
+| Minor / P3 | UI-CART-903 `Error User Can Remove A Product On The Catalogue Page` |
+
+**Steps:**
+1. Log in as `error_user` and click **Add to cart** on *Sauce Labs Backpack*.
+2. Click **Remove** on the same product.
+
+**Expected:** the product leaves the cart and the badge disappears.
+**Actual:** the badge still shows 1. Removing the product on the cart page works.
+
+### BUG-013 — Typing a last name has no effect at checkout (error_user)
+
+**Issue:** [#13](https://github.com/ola20sarumi/ecommerce-test-automation-robot/issues/13)
+
+| Severity / Priority | Detected by |
+|---|---|
+| Major / P2 | UI-CHK-902 `Error User Can Enter Their Last Name At Checkout` |
+
+**Steps:**
+1. Log in as `error_user`, add any product and open the cart.
+2. Click **Checkout** and type `Smith` in **Last Name**.
+
+**Expected:** Last Name = `Smith`.
+**Actual:** Last Name stays **empty**.
+
+### BUG-014 — Checkout continues without a last name (error_user)
+
+**Issue:** [#14](https://github.com/ola20sarumi/ecommerce-test-automation-robot/issues/14)
+
+| Severity / Priority | Detected by |
+|---|---|
+| Major / P2 | UI-CHK-903 `Error User Cannot Continue Without A Last Name` |
+
+**Steps:**
+1. Log in as `error_user`, add any product, open the cart and click **Checkout**.
+2. Fill in First Name and Postal Code, leave Last Name empty and click **Continue**.
+
+**Expected:** "Error: Last Name is required"; the customer stays on the form.
+**Actual:** the order overview opens. Combined with BUG-013, every order from this account has no last name.
+
+### BUG-015 — "Finish" does nothing, so no order can be placed (error_user)
+
+**Issue:** [#15](https://github.com/ola20sarumi/ecommerce-test-automation-robot/issues/15)
+
+| Severity / Priority | Detected by |
+|---|---|
+| Critical / P1 (blocks the purchase) | UI-CHK-904 `Error User Can Finish An Order` |
+
+**Steps:**
+1. Log in as `error_user`, add any product and go through checkout to the order overview.
+2. Click **Finish**.
+
+**Expected:** the confirmation page "Thank you for your order!" opens.
+**Actual:** nothing happens; the overview stays open.
+
+### BUG-016 — Catalogue shows wrong prices that change on every login (visual_user)
+
+**Issue:** [#16](https://github.com/ola20sarumi/ecommerce-test-automation-robot/issues/16)
+
+| Severity / Priority | Detected by |
+|---|---|
+| Critical / P1 (wrong price shown to the customer) | UI-PROD-902 `Visual User Sees The Real Prices In The Catalogue` |
+
+**Steps:**
+1. Log in as `visual_user` and note the prices on the Products page.
+2. Open any product, or add it to the cart and open the cart.
+
+**Expected:** the catalogue shows the same price as the product page and the cart (e.g. $29.99 for *Sauce Labs Backpack*).
+**Actual:** every catalogue price is different (one run showed `$23.4` for the Backpack), and the prices change on each login. The product page and the cart show the real price.
+
+### BUG-017 — Backpack shows the placeholder image in the catalogue (visual_user)
+
+**Issue:** [#17](https://github.com/ola20sarumi/ecommerce-test-automation-robot/issues/17)
+
+| Severity / Priority | Detected by |
+|---|---|
+| Trivial / P3 | UI-PROD-903 `Visual User Sees The Real Product Images In The Catalogue` |
+
+**Steps:**
+1. Log in as `visual_user`.
+2. Look at *Sauce Labs Backpack* on the Products page, then open it.
+
+**Expected:** the catalogue shows the same backpack photo as the product page.
+**Actual:** the catalogue shows the placeholder image (`/assets/sl-404-*.jpg`); the product page shows the real photo.
+
+Also seen for `visual_user`, but not tested functionally: the cart icon and the **Checkout** button are drawn in the wrong place. The screenshot checks planned in backlog item B-16 are meant to catch these.
 
 ### Documented API quirks (asserted as-is, not bugs)
 

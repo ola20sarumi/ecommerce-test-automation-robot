@@ -13,6 +13,7 @@ ${DETAIL_DESCRIPTION}      [data-test="inventory-item-desc"]
 ${DETAIL_ADD_BUTTON}       [data-test="add-to-cart"]
 ${DETAIL_REMOVE_BUTTON}    [data-test="remove"]
 ${BACK_TO_PRODUCTS}        [data-test="back-to-products"]
+${DETAIL_IMAGE}            [data-test="inventory-item"] img
 
 
 *** Keywords ***
@@ -26,10 +27,14 @@ Product Details Should Show
     ...    msg=Detail page price ${shown} does not match the catalogue price ${price}.
     Get Text    ${DETAIL_DESCRIPTION}    !=    ${EMPTY}
 
-Get Opened Product Name
-    [Documentation]    Returns the product name shown on the detail page.
+Get Opened Product Details
+    [Documentation]    Returns the name, price (as shown, e.g. ``$29.99``) and image source of the
+    ...    product on the detail page.
     ${name}=    Get Text    ${DETAIL_NAME}
-    RETURN    ${name}
+    ${price}=    Get Text    ${DETAIL_PRICE}
+    ${image}=    Get Attribute    ${DETAIL_IMAGE}    src
+    VAR    &{details}=    name=${name}    price=${price}    image=${image}
+    RETURN    ${details}
 
 Add Product To Cart From Details
     [Documentation]    Clicks "Add to cart" on the detail page and verifies the button turns into "Remove".
@@ -40,17 +45,23 @@ Go Back To Products
     [Documentation]    Clicks "Back to products" on the detail page.
     Click    ${BACK_TO_PRODUCTS}
 
-Every Product Should Open Its Own Details
-    [Documentation]    Opens each product from the catalogue in turn and verifies the detail page
-    ...    shows that product. Collects every mismatch before failing, so the message lists them all.
+Catalogue Should Match Product Details
+    [Documentation]    Opens each product from the catalogue in turn and compares the given ``fields``
+    ...    (any of ``name``, ``price``, ``image``) of its catalogue card with its detail page.
+    ...    Collects every mismatch before failing, so the message lists them all.
+    [Arguments]    @{fields}
     ${names}=    Get Product Names
     VAR    @{mismatches}=    @{EMPTY}
     FOR    ${name}    IN    @{names}
+        ${card}=    Get Product Card Details    ${name}
         Open Product Details    ${name}
-        ${opened}=    Get Opened Product Name
-        IF    $opened != $name
-            Append To List    ${mismatches}    clicked "${name}", opened "${opened}"
+        ${details}=    Get Opened Product Details
+        FOR    ${field}    IN    @{fields}
+            IF    $card[$field] != $details[$field]
+                Append To List    ${mismatches}
+                ...    ${name}: ${field} is "${card}[${field}]" in the catalogue, "${details}[${field}]" on its page
+            END
         END
         Go Back To Products
     END
-    Should Be Empty    ${mismatches}    msg=Wrong detail page: ${mismatches}
+    Should Be Empty    ${mismatches}    msg=Catalogue and detail page disagree: ${mismatches}

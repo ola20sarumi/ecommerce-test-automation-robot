@@ -97,6 +97,33 @@ Problem User Can Enter Their Last Name At Checkout
     Enter Customer    ${customer}
     Customer Form Should Contain    ${customer}
 
+Error User Can Enter Their Last Name At Checkout
+    [Documentation]    UI-CHK-902. KNOWN BUG (BUG-013): for error_user typing in the Last Name field has
+    ...    no effect; the field stays empty.
+    [Tags]    id:UI-CHK-902    known-bug    issue-13
+    [Setup]    Open Checkout With One Product    ${ERROR_USER}
+    ${customer}=    Generate Checkout Customer
+    Enter Customer    ${customer}
+    Customer Form Should Contain    ${customer}
+
+Error User Cannot Continue Without A Last Name
+    [Documentation]    UI-CHK-903. KNOWN BUG (BUG-014): for error_user the customer form accepts an empty
+    ...    Last Name and goes on to the order overview instead of showing the required-field error.
+    [Tags]    id:UI-CHK-903    known-bug    issue-14
+    [Setup]    Open Checkout With One Product    ${ERROR_USER}
+    Checkout Should Reject Missing Details    Jane    ${EMPTY}    SW1A 1AA    Error: Last Name is required
+
+Error User Can Finish An Order
+    [Documentation]    UI-CHK-904. KNOWN BUG (BUG-015): for error_user "Finish" on the order overview does
+    ...    nothing, so the order can never be placed.
+    [Tags]    id:UI-CHK-904    known-bug    issue-15
+    [Setup]    Open Shop As    ${ERROR_USER}
+    Add Product To Cart    ${BACKPACK}
+    Open Cart
+    Go To Order Overview As New Customer
+    Finish Order
+    Order Confirmation Should Be Displayed
+
 
 *** Keywords ***
 Open Checkout With One Product

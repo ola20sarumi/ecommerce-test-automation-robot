@@ -55,6 +55,16 @@ Get Price Of Product
     ${price}=    Convert To Number    ${text.replace('$', '')}
     RETURN    ${price}
 
+Get Product Card Details
+    [Documentation]    Returns the name, price (as shown, e.g. ``$29.99``) and image source of one
+    ...    product card in the catalogue.
+    [Arguments]    ${product_name}
+    ${product}=    Product Card    ${product_name}
+    ${price}=    Get Text    ${product} >> ${INVENTORY_ITEM_PRICE}
+    ${image}=    Get Attribute    ${product} >> ${INVENTORY_ITEM_IMAGE}    src
+    VAR    &{card}=    name=${product_name}    price=${price}    image=${image}
+    RETURN    ${card}
+
 Get Combined Price Of Products
     [Documentation]    Returns the sum of the catalogue prices of the given products.
     [Arguments]    @{product_names}

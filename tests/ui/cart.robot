@@ -69,3 +69,21 @@ Problem User Can Add Every Product To The Cart
     [Setup]    Open Shop As    ${PROBLEM_USER}
     Add Every Product To Cart
     Cart Badge Should Show    6
+
+Error User Can Add Every Product To The Cart
+    [Documentation]    UI-CART-902. KNOWN BUG (BUG-011): for error_user "Add to cart" does nothing for three of
+    ...    the six products, so the badge shows 3.
+    [Tags]    id:UI-CART-902    known-bug    issue-11
+    [Setup]    Open Shop As    ${ERROR_USER}
+    Add Every Product To Cart
+    Cart Badge Should Show    6
+
+Error User Can Remove A Product On The Catalogue Page
+    [Documentation]    UI-CART-903. KNOWN BUG (BUG-012): for error_user "Remove" on the catalogue page does
+    ...    nothing, so the product stays in the cart. Removing it on the cart page works.
+    [Tags]    id:UI-CART-903    known-bug    issue-12
+    [Setup]    Open Shop As    ${ERROR_USER}
+    Add Product To Cart    ${BACKPACK}
+    Cart Badge Should Show    1
+    Remove Product From Catalogue Page    ${BACKPACK}
+    Cart Badge Should Not Be Shown

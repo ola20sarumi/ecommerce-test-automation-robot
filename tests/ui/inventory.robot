@@ -73,3 +73,11 @@ Problem User Can Sort Products By Price From Low To High
     [Setup]    Open Shop As    ${PROBLEM_USER}
     Sort Products By    Price (low to high)
     Product Prices Should Be Sorted    ascending
+
+Error User Can Sort Products By Name From Z To A
+    [Documentation]    UI-INV-904. KNOWN BUG (BUG-010): for error_user choosing a sort option shows the alert
+    ...    "Sorting is broken!" and does not re-order the products.
+    [Tags]    id:UI-INV-904    known-bug    issue-10
+    [Setup]    Open Shop As    ${ERROR_USER}
+    Sort Products By    Name (Z to A)
+    Product Names Should Be Sorted    descending

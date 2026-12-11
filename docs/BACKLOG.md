@@ -25,7 +25,7 @@ Each item is sized to fit in one or a few focused commits.
 |---|---|---|:-:|:-:|
 | B-06 | Cover the remaining checkout transitions: cancel on Information, cancel on Overview, and "Back Home" after completion | Listed as not covered in TEST_PLAN §6.1 | M | ☑ |
 | B-07 | Product detail page: open, add to cart and go back; detect problem_user opening the wrong product | Adds a fifth page object and a new defect | M | ☑ |
-| B-08 | Tests for `error_user` and `visual_user` | Two more defective accounts, so more bug reports | M | ☐ |
+| B-08 | Tests for `error_user` and `visual_user` | Two more defective accounts, so more bug reports | M | ☑ |
 | B-09 | API: filter bookings by `checkin` / `checkout` date and verify the date semantics | Endpoint feature that isn't covered yet (F-API-03) | S | ☐ |
 | B-10 | Check API responses against a JSON schema instead of the hand-written `Value Should Be Of Type` checks | Stronger contract testing; replaces hand-written checks | M | ☐ |
 
@@ -43,7 +43,7 @@ Each item is sized to fit in one or a few focused commits.
 | ID | Item | Why | Size | Status |
 |---|---|---|:-:|:-:|
 | B-15 | Accessibility checks with axe-core on login, inventory and checkout, injected through `Evaluate JavaScript`, in a separate suite | Listed as a candidate for later in TEST_PLAN §3.2 | M | ☐ |
-| B-16 | Simple visual checks: screenshot comparison of key pages with a tolerance | Catches visual_user defects that functional checks miss | M | ☐ |
+| B-16 | Simple visual checks: screenshot comparison of key pages with a tolerance | Catches visual_user defects that functional checks miss (seen in B-08: cart icon and Checkout button drawn in the wrong place) | M | ☐ |
 | B-17 | Refresh the README and the plans with the new numbers, then cut a `v1.1.0` release with notes | Closes the cycle; a second release shows the project being maintained | S | ☐ |
 
 ---
