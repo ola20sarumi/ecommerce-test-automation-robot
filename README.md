@@ -403,6 +403,8 @@ Splitting at test level (`--testlevelsplit`) is possible because every test is i
 | [`docker.yml`](.github/workflows/docker.yml) | Changes to `Dockerfile`, `.dockerignore`, `requirements.txt` or the workflow itself; manual | Builds the image and runs the smoke suite inside the container, so the Docker instructions below stay true |
 | [`regression.yml`](.github/workflows/regression.yml) | Nightly at 02:00 UTC, manual (choose environment, browser and number of processes) | Full suite with Pabot, `--skiponfailure known-bug`, job summary, results artifact (30 days), report published to **GitHub Pages** |
 
+[Dependabot](.github/dependabot.yml) opens weekly update pull requests for the Python packages and GitHub Actions. Minor and patch updates are grouped; each major update gets its own pull request. The smoke workflow runs on each one.
+
 **One-time setup after pushing:**
 1. *Settings → Pages → Source: GitHub Actions* (required for the report site).
 2. Optional: *Settings → Secrets and variables → Actions* → add `SAUCE_PASSWORD`, `BOOKER_USERNAME`, `BOOKER_PASSWORD`. Without them the public demo defaults are used.

@@ -108,6 +108,7 @@ flowchart LR
 | `data/invalid_bookings.csv` | Rows for invalid booking payloads *(new)* |
 | `config/dev.py` | Local runs: browser visible, 10 s timeout |
 | `config/test.py` | CI and Docker: headless, 20 s timeout |
+| `.github/dependabot.yml` | Weekly update pull requests for Python packages and GitHub Actions |
 | `.github/workflows/smoke.yml` | Lint, format check and smoke run on every push and pull request |
 | `.github/workflows/regression.yml` | Nightly and manual full run with Pabot, artifacts, GitHub Pages |
 | `Dockerfile`, `.dockerignore` | Repeatable runtime: Python 3.12, Node 22, Chromium |

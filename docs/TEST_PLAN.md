@@ -517,7 +517,7 @@ Full write-ups (steps, expected and actual results) are in the README section "B
 | PR-03 | **SUT changes without notice:** SauceDemo changes markup, texts or image paths; restful-booker changes behaviour | 2 | 3 | `data-test` locators only; locators in one place per page; no asserting on image file names; nightly run detects drift within 24 h |
 | PR-04 | **Shared public data:** other users create or delete bookings, or the data resets | 3 | 1 | Tests own and assert only their own data (§9.3); unique Faker names |
 | PR-05 | **Intentional bugs change:** SauceDemo alters problem_user behaviour | 2 | 1 | `known-bug` tests check the *correct* behaviour, so a change appears as PASS or a different failure message, both visible |
-| PR-06 | **Toolchain churn:** Browser library and Playwright updates need `rfbrowser init`; Robotidy merged into Robocop | 2 | 2 | Pinned `requirements.txt`; Dependabot (optional); Docker image as a frozen reference environment |
+| PR-06 | **Toolchain churn:** Browser library and Playwright updates need `rfbrowser init`; Robotidy merged into Robocop | 2 | 2 | Pinned `requirements.txt`; weekly Dependabot pull requests; Docker image as a frozen reference environment |
 | PR-07 | **Secrets leak into logs** | 1 | 2 | `Fill Secret`; only public demo credentials exist; secrets via env vars and GitHub Secrets |
 | PR-08 | **TLS verification disabled by default** in RequestsLibrary sessions (spike run showed `InsecureRequestWarning`) | 3 | 1 | Resolved: `Create Session … verify=${TRUE}` |
 | PR-09 | **Single maintainer** (solo project) | 3 | 1 | Documentation, Robocop gate, small focused commits |
