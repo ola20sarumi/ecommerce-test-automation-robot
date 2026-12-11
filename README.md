@@ -41,6 +41,7 @@ UI and API test automation framework built with **Robot Framework**. It tests an
 | **API testing**: CRUD, auth, status codes, field types, partial updates, clean-up of test data | `resources/api/BookingApi.resource`, `tests/api/` |
 | **Data-driven testing**: CSV → one reported test per row (DataDriver) | `data/*.csv`, `tests/ui/invalid_login.robot`, `tests/api/booking_validation.robot` |
 | **Custom Python keyword library** (Faker, reproducible with a seed) | `libraries/DataGenerator.py` |
+| **API contract testing** with JSON Schema: every successful response is checked against its contract | `schemas/restful_booker.json`, `libraries/SchemaValidator.py` |
 | **Computed test oracles**: sorting compared with a sorted copy; totals recalculated from catalogue prices | `InventoryPage.resource`, `CheckoutPage.resource` |
 | **Defect detection and reporting** | [Bugs found](#bugs-found) |
 | **Parallel execution, CI/CD, Docker** | Pabot, `.github/workflows/`, `Dockerfile` |
@@ -105,6 +106,7 @@ How known bugs are handled: a `known-bug` test fails for the documented reason, 
 | [RequestsLibrary](https://github.com/MarketSquare/robotframework-requests) | API testing |
 | [DataDriver](https://github.com/Snooz82/robotframework-datadriver) | CSV-driven test generation |
 | [Faker](https://faker.readthedocs.io) | Realistic test data (`libraries/DataGenerator.py`) |
+| [jsonschema](https://python-jsonschema.readthedocs.io) | API response contracts, draft 2020-12 with date format checks (`libraries/SchemaValidator.py`) |
 | [Pabot](https://pabot.org) | Parallel execution |
 | [Robocop](https://robocop.dev) 6+ | Linter **and** formatter. Robotidy has been merged into Robocop as `robocop format` |
 | GitHub Actions, GitHub Pages | CI and published reports |
@@ -138,7 +140,10 @@ ecommerce-test-automation-robot/
 │   │   ├── CartPage.resource
 │   │   └── CheckoutPage.resource
 │   └── api/BookingApi.resource    # service object for restful-booker
-├── libraries/DataGenerator.py     # custom Python keywords using Faker
+├── libraries/
+│   ├── DataGenerator.py           # custom Python keywords using Faker
+│   └── SchemaValidator.py         # Should Match Schema: JSON Schema contract checks
+├── schemas/restful_booker.json    # response contracts: auth token, booking, created booking, id list
 ├── data/                          # CSV inputs for data-driven suites
 ├── config/                        # variable files: dev.py (local), test.py (CI/Docker)
 ├── docs/                          # TEST_PLAN.md, IMPLEMENTATION_PLAN.md

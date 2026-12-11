@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "restful_booker.json",
+  "title": "restful-booker response contracts",
+  "description": "Response bodies the tests rely on. Each entry under $defs is one contract; libraries/SchemaValidator.py validates a response against one of them by name. Extra fields are not allowed, so a new or renamed field in a response is reported as a contract change.",
+  "$defs": {
+    "auth_token": {
+      "description": "POST /auth with valid credentials.",
+      "type": "object",
+      "properties": {
+        "token": {"type": "string", "minLength": 1}
+      },
+      "required": ["token"],
+      "additionalProperties": false
+    },
+    "booking": {
+      "description": "GET /booking/{id}, and the body of PUT and PATCH responses.",
+      "type": "object",
+      "properties": {
+        "firstname": {"type": "string"},
+        "lastname": {"type": "string"},
+        "totalprice": {"type": "integer"},
+        "depositpaid": {"type": "boolean"},
+        "bookingdates": {
+          "type": "object",
+          "properties": {
+            "checkin": {"type": "string", "format": "date"},
+            "checkout": {"type": "string", "format": "date"}
+          },
+          "required": ["checkin", "checkout"],
+          "additionalProperties": false
+        },
+        "additionalneeds": {"type": "string"}
+      },
+      "required": ["firstname", "lastname", "totalprice", "depositpaid", "bookingdates"],
+      "additionalProperties": false
+    },
+    "created_booking": {
+      "description": "POST /booking: the new id and the stored booking.",
+      "type": "object",
+      "properties": {
+        "bookingid": {"type": "integer"},
+        "booking": {"$ref": "#/$defs/booking"}
+      },
+      "required": ["bookingid", "booking"],
+      "additionalProperties": false
+    },
+    "booking_id_list": {
+      "description": "GET /booking, with or without filters.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "bookingid": {"type": "integer"}
+        },
+        "required": ["bookingid"],
+        "additionalProperties": false
+      }
+    }
+  }
+}

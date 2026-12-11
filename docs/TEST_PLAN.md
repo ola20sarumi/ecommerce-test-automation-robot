@@ -325,7 +325,7 @@ stateDiagram-v2
 | API-HEALTH-001 | Health check responds | P2 | api, booking, smoke, regression | Positive | — | `GET /ping` → 201 | ✅ |
 | API-BOOK-001 | Booking can be created | P1 | api, booking, smoke, regression | Positive | Generated payload | 200; `bookingid` int; `booking` equals payload | ✅ |
 | API-BOOK-002 | Created booking can be retrieved | P1 | api, booking, smoke, regression | Positive | Booking created | 200; body equals payload | ✅ |
-| API-BOOK-003 | Booking fields have correct types | P2 | api, booking, regression | Contract | ″ | str/str/int/bool/dict/str; dates `YYYY-MM-DD` | ✅ |
+| API-BOOK-003 | Booking fields have correct types | P2 | api, booking, regression | Contract | ″ | Matches the `booking` JSON Schema contract: str/str/int/bool/object/str, real ISO 8601 dates, no unexpected fields | ✅ |
 | API-BOOK-004 | Booking can be fully updated (PUT) | P1 | api, booking, regression | Positive | Booking + token | 200; response and stored booking equal the new payload | ✅ |
 | API-BOOK-005 | Booking can be partially updated (PATCH) | P1 | api, booking, regression | Positive | Booking + token | Only the sent fields changed; the rest unchanged | ✅ |
 | API-BOOK-006 | Booking can be deleted | P1 | api, booking, smoke, regression | Positive | Booking + token | 201 (API quirk); then GET → 404 | ✅ |

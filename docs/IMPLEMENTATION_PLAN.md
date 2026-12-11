@@ -21,7 +21,7 @@ The framework uses four layers. Each one may only call the layer directly below 
 |---|---|---|
 | **Test suites** (`tests/`) | Test cases written in business language, tags, setup/teardown wiring | Keywords only. No locators, URLs, HTTP verbs or status-code plumbing |
 | **Domain keywords** (`resources/`) | Page objects (UI), service object (API), shared lifecycle keywords | Locators, endpoints, payload shapes, assertions |
-| **Libraries** (`libraries/`, third-party) | Browser (Playwright), RequestsLibrary, DataDriver, custom `DataGenerator.py` | Browsers, HTTP, test data |
+| **Libraries** (`libraries/`, third-party) | Browser (Playwright), RequestsLibrary, DataDriver, custom `DataGenerator.py` and `SchemaValidator.py` | Browsers, HTTP, test data |
 | **Systems under test** | saucedemo.com, restful-booker.herokuapp.com | — |
 
 ```mermaid
@@ -42,6 +42,7 @@ flowchart TB
         RQ["RequestsLibrary"]
         DD["DataDriver<br/>(CSV → test cases)"]
         DG["DataGenerator.py<br/>(Faker)"]
+        SV["SchemaValidator.py<br/>(JSON Schema)"]
     end
 
     subgraph S["systems under test"]
@@ -60,6 +61,7 @@ flowchart TB
     P --> DG
     B --> RQ --> RB
     B --> DG
+    B --> SV
 ```
 
 ### 1.2 CI pipeline flow
@@ -106,6 +108,7 @@ flowchart LR
 | `resources/pages/*.resource` | One page object per screen: locators in `*** Variables ***`, actions and checks in `*** Keywords ***` |
 | `resources/api/BookingApi.resource` | HTTP session with retries, auth, CRUD, "try to…" keywords that return the raw response for negative tests, response and schema checks, clean-up of created bookings |
 | `libraries/DataGenerator.py` | Faker-based keywords: `Generate Checkout Customer`, `Generate Booking Payload`, `Generate Partial Booking Update`. Set `FAKER_SEED` to get the same data again |
+| `libraries/SchemaValidator.py`, `schemas/restful_booker.json` | `Should Match Schema    ${body}    <contract>`: validates a response against a named JSON Schema contract (draft 2020-12, date formats checked, no unexpected fields) and lists every problem with its JSON path. `BookingApi.resource` calls it for every successful response *(added by backlog B-10)* |
 | `data/invalid_logins.csv` | Rows for the negative login tests (test name, inputs, expected error, documentation) |
 | `data/invalid_bookings.csv` | Rows for invalid booking payloads *(new)* |
 | `config/dev.py` | Local runs: browser visible, 10 s timeout |
@@ -201,7 +204,7 @@ Format: Context → Decision → Consequences. Status for all: **Accepted** (202
 - **Consequences:**
   - ➕ Standard, well known, with `expected_status` built in.
   - ➕ Sessions give connection reuse and retries (`max_retries`, `backoff_factor`).
-  - ➖ No built-in JSON-schema validation; types are checked with a small keyword (`Value Should Be Of Type`).
+  - ➖ No built-in JSON-schema validation. *Resolved by backlog B-10:* responses are checked against JSON Schema contracts with the `jsonschema` package, through the small `SchemaValidator.py` library.
 
 ### ADR-003 — Pabot for parallel execution
 - **Context:** The full regression run takes several minutes sequentially, mostly UI time.

@@ -5,3 +5,4 @@ robotframework-pabot==5.2.2
 robotframework-datadriver==1.12.0
 robotframework-robocop==9.5.0
 Faker==40.69.0
+jsonschema==4.26.0

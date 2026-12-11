@@ -2,12 +2,17 @@
 Documentation    Service object for the restful-booker API: session handling,
 ...              authentication, booking CRUD and response checks.
 ...
+...              Every keyword for a successful call checks the response body against its
+...              JSON Schema contract in ``schemas/restful_booker.json``, so a change in the
+...              response shape fails the test that made the call.
+...
 ...              Test suites never call RequestsLibrary directly; they use the
 ...              business-level keywords below.
 
 Library          Collections
 Library          RequestsLibrary
 Library          ../../libraries/DataGenerator.py
+Library          ../../libraries/SchemaValidator.py
 
 
 *** Variables ***
@@ -18,7 +23,6 @@ ${BOOKER_USERNAME}            %{BOOKER_USERNAME=admin}
 ${BOOKER_PASSWORD}            %{BOOKER_PASSWORD=password123}
 ${NON_EXISTENT_BOOKING_ID}    999999999
 ${AUTH_TOKEN}                 ${EMPTY}
-${DATE_PATTERN}               ^\\d{4}-\\d{2}-\\d{2}$
 
 
 *** Keywords ***
@@ -69,11 +73,9 @@ Get Auth Token
     RETURN    ${body}[token]
 
 Auth Response Should Contain A Token
-    [Documentation]    Verifies the auth response holds a non-empty string token.
+    [Documentation]    Verifies the auth response holds a non-empty string token (contract ``auth_token``).
     [Arguments]    ${body}
-    Dictionary Should Contain Key    ${body}    token
-    Value Should Be Of Type    ${body}[token]    str
-    Should Not Be Empty    ${body}[token]
+    Should Match Schema    ${body}    auth_token
 
 Auth Response Should Report Bad Credentials
     [Documentation]    Verifies the auth response refuses the credentials and issues no token.
@@ -91,6 +93,7 @@ Create Booking
     ${response}=    POST On Session    ${API_SESSION}    /booking    json=${payload}    expected_status=200
     VAR    ${body}=    ${response.json()}
     Append To List    ${CREATED_BOOKING_IDS}    ${body}[bookingid]
+    Should Match Schema    ${body}    created_booking
     RETURN    ${body}
 
 Create Random Booking
@@ -104,6 +107,7 @@ Get Booking Ids
     ...    and returns the list of ``{"bookingid": n}`` entries.
     [Arguments]    &{filters}
     ${response}=    GET On Session    ${API_SESSION}    /booking    params=${filters}    expected_status=200
+    Should Match Schema    ${response.json()}    booking_id_list
     RETURN    ${response.json()}
 
 Try To Get Booking Ids
@@ -117,6 +121,7 @@ Get Booking
     [Documentation]    Calls ``GET /booking/{id}`` and returns the booking.
     [Arguments]    ${booking_id}
     ${response}=    GET On Session    ${API_SESSION}    /booking/${booking_id}    expected_status=200
+    Should Match Schema    ${response.json()}    booking
     RETURN    ${response.json()}
 
 Replace Booking
@@ -125,6 +130,7 @@ Replace Booking
     ${headers}=    Auth Headers    ${token}
     ${response}=    PUT On Session    ${API_SESSION}    /booking/${booking_id}    json=${payload}
     ...    headers=${headers}    expected_status=200
+    Should Match Schema    ${response.json()}    booking
     RETURN    ${response.json()}
 
 Partially Update Booking
@@ -133,6 +139,7 @@ Partially Update Booking
     ${headers}=    Auth Headers    ${token}
     ${response}=    PATCH On Session    ${API_SESSION}    /booking/${booking_id}    json=${changes}
     ...    headers=${headers}    expected_status=200
+    Should Match Schema    ${response.json()}    booking
     RETURN    ${response.json()}
 
 Delete Booking
@@ -199,18 +206,18 @@ Response Status Should Be
     ...    msg=Expected HTTP ${expected_status} but got ${response.status_code}: ${response.text}
 
 Created Booking Response Should Be Valid
-    [Documentation]    Verifies ``POST /booking`` returned an integer id and echoed the payload.
+    [Documentation]    Verifies ``POST /booking`` returned an integer id (contract ``created_booking``)
+    ...    and echoed the payload.
     [Arguments]    ${body}    ${payload}
-    Value Should Be Of Type    ${body}[bookingid]    int
+    Should Match Schema    ${body}    created_booking
     Booking Should Match    ${body}[booking]    ${payload}
 
 Booking Id List Should Be Valid
-    [Documentation]    Verifies a ``GET /booking`` result is a non-empty list of ``{"bookingid": int}``.
+    [Documentation]    Verifies a ``GET /booking`` result is a non-empty list of ``{"bookingid": int}``
+    ...    (contract ``booking_id_list``).
     [Arguments]    ${entries}
     Should Not Be Empty    ${entries}
-    FOR    ${entry}    IN    @{entries}
-        Value Should Be Of Type    ${entry}[bookingid]    int
-    END
+    Should Match Schema    ${entries}    booking_id_list
 
 Booking Id List Should Contain
     [Documentation]    Verifies the booking id appears in a ``GET /booking`` result.
@@ -249,16 +256,11 @@ Booking Should Match
     Dictionaries Should Be Equal    ${actual}    ${expected}
 
 Booking Fields Should Have Correct Types
-    [Documentation]    Verifies the type and format of every field in a booking.
+    [Documentation]    Verifies the type and format of every field in a booking, and that there are
+    ...    no unexpected fields (contract ``booking``: strings, integer price, boolean deposit,
+    ...    real ISO 8601 calendar dates).
     [Arguments]    ${booking}
-    Value Should Be Of Type    ${booking}[firstname]    str
-    Value Should Be Of Type    ${booking}[lastname]    str
-    Value Should Be Of Type    ${booking}[totalprice]    int
-    Value Should Be Of Type    ${booking}[depositpaid]    bool
-    Value Should Be Of Type    ${booking}[bookingdates]    dict
-    Value Should Be Of Type    ${booking}[additionalneeds]    str
-    Should Match Regexp    ${booking}[bookingdates][checkin]    ${DATE_PATTERN}
-    Should Match Regexp    ${booking}[bookingdates][checkout]    ${DATE_PATTERN}
+    Should Match Schema    ${booking}    booking
 
 Booking Should Contain Changes
     [Documentation]    Verifies a PATCH changed the given fields and left every other field as it was.
@@ -266,10 +268,3 @@ Booking Should Contain Changes
     ${expected}=    Copy Dictionary    ${original}    deepcopy=${TRUE}
     Set To Dictionary    ${expected}    &{changes}
     Booking Should Match    ${updated}    ${expected}
-
-Value Should Be Of Type
-    [Documentation]    Verifies the Python type name of ``value``, e.g. ``int`` or ``str``.
-    [Arguments]    ${value}    ${expected_type}
-    ${actual_type}=    Evaluate    type($value).__name__
-    Should Be Equal    ${actual_type}    ${expected_type}
-    ...    msg=Expected ${expected_type} but got ${actual_type} (${value}).
