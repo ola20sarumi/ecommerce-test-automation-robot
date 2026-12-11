@@ -13,6 +13,7 @@ ${FIRST_NAME_INPUT}       [data-test="firstName"]
 ${LAST_NAME_INPUT}        [data-test="lastName"]
 ${POSTAL_CODE_INPUT}      [data-test="postalCode"]
 ${CONTINUE_BUTTON}        [data-test="continue"]
+${CANCEL_BUTTON}          [data-test="cancel"]
 ${CHECKOUT_ERROR}         [data-test="error"]
 ${OVERVIEW_ITEM_NAME}     [data-test="inventory-item-name"]
 ${OVERVIEW_ITEM_PRICE}    [data-test="inventory-item-price"]
@@ -21,6 +22,7 @@ ${TAX_LABEL}              [data-test="tax-label"]
 ${TOTAL_LABEL}            [data-test="total-label"]
 ${FINISH_BUTTON}          [data-test="finish"]
 ${COMPLETE_HEADER}        [data-test="complete-header"]
+${BACK_HOME_BUTTON}       [data-test="back-to-products"]
 ${TAX_RATE}               0.08
 
 
@@ -44,6 +46,10 @@ Enter Customer
 Continue Checkout
     [Documentation]    Submits the customer form.
     Click    ${CONTINUE_BUTTON}
+
+Cancel Checkout
+    [Documentation]    Clicks "Cancel" on the customer information or the order overview page.
+    Click    ${CANCEL_BUTTON}
 
 Customer Form Should Contain
     [Documentation]    Verifies each field of the customer form holds what was typed.
@@ -135,3 +141,7 @@ Finish Order
 Order Confirmation Should Be Displayed
     [Documentation]    Verifies the order-complete page is shown.
     Get Text    ${COMPLETE_HEADER}    ==    Thank you for your order!
+
+Go Back Home
+    [Documentation]    Clicks "Back Home" on the order confirmation page.
+    Click    ${BACK_HOME_BUTTON}

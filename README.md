@@ -11,7 +11,7 @@
 
 UI and API test automation framework built with **Robot Framework**. It tests an e-commerce web shop ([SauceDemo](https://www.saucedemo.com)) through the browser and a booking REST service ([restful-booker](https://restful-booker.herokuapp.com)) through its API.
 
-**65 automated tests** (31 UI, 34 API) · **13 smoke tests in ~15 s** · **8 defects found and documented** · lint-clean · runs in parallel, in Docker and in GitHub Actions.
+**68 automated tests** (34 UI, 34 API) · **13 smoke tests in ~15 s** · **8 defects found and documented** · lint-clean · runs in parallel, in Docker and in GitHub Actions.
 
 ---
 
@@ -64,7 +64,7 @@ The full strategy is in [`docs/TEST_PLAN.md`](docs/TEST_PLAN.md). This is the sh
 | API booking CRUD, authorisation (403), not found (404), list and filter | 16 | Core data contract: status codes, fields, types |
 | API input validation and boundary values (data-driven) | 14 | Negative and boundary coverage belongs at the cheapest layer |
 
-**Test pyramid.** API tests (34) outnumber UI tests (31). An API test runs in ~0.5 s against ~1.6 s for a UI test, and it has one source of flakiness (the network) instead of three. SauceDemo has no public API, so its business rules can only be checked through the UI. Those UI tests are kept to one per rule, and all combinatorial negative testing is done at API level.
+**Test pyramid.** API and UI have 34 tests each, but every combinatorial and negative check of the service sits at the API layer. An API test runs in ~0.5 s against ~1.6 s for a UI test, and it has one source of flakiness (the network) instead of three. SauceDemo has no public API, so its business rules can only be checked through the UI. Those UI tests are kept to one per rule, and all combinatorial negative testing is done at API level.
 
 **Techniques used:** equivalence partitioning (credential and payload classes), boundary value analysis (price −1 / 0 / 1, cart badge 0 → 1 → 0, check-out before check-in), state transitions (checkout flow), decision table (token valid/invalid/missing × PUT/PATCH/DELETE), and error guessing (problem_user).
 

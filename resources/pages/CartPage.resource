@@ -19,6 +19,10 @@ ${CHECKOUT_BUTTON}       [data-test="checkout"]
 Open Cart
     [Documentation]    Opens the cart via the cart icon in the header.
     Click    ${CART_LINK}
+    Cart Page Should Be Displayed
+
+Cart Page Should Be Displayed
+    [Documentation]    Verifies the cart page is shown.
     Get Text    ${CART_TITLE}    ==    Your Cart
 
 Cart Badge Should Show

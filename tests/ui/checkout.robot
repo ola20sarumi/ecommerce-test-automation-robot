@@ -52,6 +52,42 @@ Checkout Requires All Customer Details
     Jane    ${EMPTY}    SW1A 1AA    Error: Last Name is required
     Jane    Smith    ${EMPTY}    Error: Postal Code is required
 
+Cancelling Customer Information Returns To The Cart
+    [Documentation]    UI-CHK-004. "Cancel" on the customer information step goes back to the cart,
+    ...    which still holds the product.
+    [Tags]    id:UI-CHK-004
+    [Setup]    Open Checkout With One Product
+    Cancel Checkout
+    Cart Page Should Be Displayed
+    Cart Should Contain Exactly    ${BACKPACK}
+    Cart Badge Should Show    1
+
+Cancelling The Order Overview Returns To The Catalogue
+    [Documentation]    UI-CHK-005. "Cancel" on the order overview goes back to the catalogue without
+    ...    placing the order, so the product stays in the cart.
+    [Tags]    id:UI-CHK-005
+    Add Product To Cart    ${BACKPACK}
+    Open Cart
+    Go To Order Overview As New Customer
+    Cancel Checkout
+    Products Page Should Be Displayed
+    Cart Badge Should Show    1
+    Open Cart
+    Cart Should Contain Exactly    ${BACKPACK}
+
+Back Home After An Order Shows An Empty Cart
+    [Documentation]    UI-CHK-006. "Back Home" on the order confirmation returns to the catalogue,
+    ...    and the cart is empty.
+    [Tags]    id:UI-CHK-006
+    Add Product To Cart    ${BACKPACK}
+    Open Cart
+    Go To Order Overview As New Customer
+    Finish Order
+    Order Confirmation Should Be Displayed
+    Go Back Home
+    Products Page Should Be Displayed
+    Cart Badge Should Not Be Shown
+
 Problem User Can Enter Their Last Name At Checkout
     [Documentation]    UI-CHK-901. KNOWN BUG (BUG-004): for problem_user typing in the Last Name field changes the
     ...    First Name field instead, so checkout cannot continue.

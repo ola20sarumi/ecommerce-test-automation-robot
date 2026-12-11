@@ -23,7 +23,7 @@ Each item is sized to fit in one or a few focused commits.
 
 | ID | Item | Why | Size | Status |
 |---|---|---|:-:|:-:|
-| B-06 | Cover the remaining checkout transitions: cancel on Information, cancel on Overview, and "Back Home" after completion | Listed as not covered in TEST_PLAN §6.1 | M | ☐ |
+| B-06 | Cover the remaining checkout transitions: cancel on Information, cancel on Overview, and "Back Home" after completion | Listed as not covered in TEST_PLAN §6.1 | M | ☑ |
 | B-07 | Product detail page: open, add to cart and go back; detect problem_user opening the wrong product | Adds a fifth page object and a new defect | M | ☐ |
 | B-08 | Tests for `error_user` and `visual_user` | Two more defective accounts, so more bug reports | M | ☐ |
 | B-09 | API: filter bookings by `checkin` / `checkout` date and verify the date semantics | Endpoint feature that isn't covered yet (F-API-03) | S | ☐ |

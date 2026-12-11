@@ -113,7 +113,7 @@ The plan has two purposes:
 | **Functional – positive** | Every feature | Sort by price low→high |
 | **Functional – negative** | Login, checkout form, API auth and validation | Locked-out user, PUT without token |
 | **Data-driven** | Invalid logins (CSV), invalid booking payloads (CSV) | UI-LOGIN-101…107, API-VAL-001…014 |
-| **Smoke** | ~20% of tests (13 of 65), one per critical path | Tag `smoke`; runs on every push in < 3 min |
+| **Smoke** | ~20% of tests (13 of 68), one per critical path | Tag `smoke`; runs on every push in < 3 min |
 | **Regression** | All tests | Tag `regression`; nightly |
 | **Known-defect detection** | problem_user checks, API validation gaps | Tag `known-bug`; reported as SKIP (see §5.4) |
 
@@ -121,12 +121,12 @@ The plan has two purposes:
 
 | | UI (SauceDemo) | API (restful-booker) |
 |---|---|---|
-| Planned test cases | 31 | 34 |
+| Planned test cases | 34 | 34 |
 | Measured average time per test (spike run) | **≈ 1.6 s** | **≈ 0.5 s** |
 | Typical flakiness sources | Rendering, timing, selectors | Network only |
 | Failure localisation | A page, often several layers deep | One endpoint and one field |
 
-**Why API tests outnumber UI tests:**
+**Why the API layer carries the combinatorial and negative tests:**
 
 1. **Cost per check.** A UI test is about 3× slower to run than an API test (spike measurement) and much more expensive to maintain, because locators change.
 2. **Stability.** API tests have one source of flakiness, the network. UI tests add rendering and timing.
@@ -138,7 +138,7 @@ The plan has two purposes:
 - **(a)** UI tests are limited to journeys and rules that a user can see, with one test per rule and no combinatorial UI tests except the login CSV.
 - **(b)** All combinatorial and negative coverage of the service is pushed to the API layer.
 
-> `booking_validation.robot` (API-VAL-*) was added to the original brief so the API layer outnumbers the UI layer (approved 2026-12-09).
+> `booking_validation.robot` (API-VAL-*) was added to the original brief so the API layer outnumbers the UI layer (approved 2026-12-09). The checkout transition tests UI-CHK-004…006 (backlog B-06) bring both layers to 34 tests; the API date-filter tests planned in B-09 put the API layer ahead again.
 
 ### 5.3 Risk-based prioritisation
 
@@ -228,8 +228,10 @@ stateDiagram-v2
 | Cart → Cart (remove) | UI-CART-006 |
 | Information → Information (error) | UI-CHK-003 |
 | Information → Overview → Complete | UI-CHK-001 |
+| Information → Cart (cancel) | UI-CHK-004 |
+| Overview → Catalogue (cancel) | UI-CHK-005 |
+| Complete → Catalogue (back home, cart empty) | UI-CHK-006 |
 | Catalogue → LoggedOut | UI-LOGIN-004 |
-| *Not covered:* the cancel transitions and "back home" | Low risk; candidates for later (§3.2) |
 
 ---
 
@@ -289,6 +291,9 @@ stateDiagram-v2
 | UI-CHK-001 | Customer can complete a purchase | P1 | ui, checkout, smoke, regression | End-to-end | Logged in; 2 products added | Overview lists both; "Thank you for your order!"; badge cleared | ✅ |
 | UI-CHK-002 | Order total is item total plus tax | P1 | ui, checkout, smoke, regression | Positive / computed oracle | 3 products added | Item total = Σ catalogue prices = Σ line prices; tax = 8% (half-up); total = item total + tax | ✅ |
 | UI-CHK-003 | Checkout requires all customer details | P2 | ui, checkout, regression, negative | Negative / EP (3 rows) | On "Your Information" with 1 product | Missing first / last / postal code each shows its own error; stays on step | ✅ |
+| UI-CHK-004 | Cancelling customer information returns to the cart | P3 | ui, checkout, regression | State transition | On "Your Information" with 1 product | Cart page shown; cart still holds the product; badge "1" | ✅ |
+| UI-CHK-005 | Cancelling the order overview returns to the catalogue | P3 | ui, checkout, regression | State transition | On "Overview" with 1 product | Products page shown; order not placed; badge "1" and the product still in the cart | ✅ |
+| UI-CHK-006 | Back Home after an order shows an empty cart | P3 | ui, checkout, regression | State transition | Order just completed | Products page shown; badge hidden | ✅ |
 | UI-CHK-901 | Problem user can enter their last name | P2 | ui, checkout, regression, known-bug | Defect detection | problem_user on "Your Information" | Each field holds what was typed | 🐞 BUG-004 |
 
 ### 7.5 API — Auth (`auth.robot`)
@@ -344,7 +349,7 @@ All rows: priority P2, tags `api, validation, regression, negative`, preconditio
 | API-VAL-013 | `totalprice` = 1 (above the boundary) | 200 | 200 | ✅ |
 | API-VAL-014 | `checkout` one day before `checkin` | 400 | 200 | 🐞 BUG-007 |
 
-**Totals:** UI 31 test cases (incl. 7 CSV rows) · API 34 test cases (incl. 14 CSV rows) · smoke 13 · known-bug 18 (5 UI, 13 API). Full run: 47 pass, 18 skip (known bugs), 0 fail.
+**Totals:** UI 34 test cases (incl. 7 CSV rows) · API 34 test cases (incl. 14 CSV rows) · smoke 13 · known-bug 18 (5 UI, 13 API). Full run: 50 pass, 18 skip (known bugs), 0 fail.
 
 ---
 
