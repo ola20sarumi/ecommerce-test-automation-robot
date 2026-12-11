@@ -15,3 +15,9 @@ repos:
         entry: robocop check
         language: system
         files: \.(robot|resource)$
+      - id: check-test-ids
+        name: test-ID tags match docs and test plan
+        entry: python tools/check_test_ids.py
+        language: system
+        files: ^(tests/.*\.robot|data/.*\.csv|docs/TEST_PLAN\.md|tools/check_test_ids\.py)$
+        pass_filenames: false

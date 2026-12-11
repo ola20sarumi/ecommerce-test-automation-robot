@@ -22,7 +22,7 @@ ${BOLT_SHIRT}       Sauce Labs Bolt T-Shirt
 Customer Can Complete A Purchase
     [Documentation]    UI-CHK-001. A customer buys two products from cart to confirmation, and the cart
     ...    is empty afterwards.
-    [Tags]    smoke
+    [Tags]    id:UI-CHK-001    smoke
     Add Products To Cart    ${BACKPACK}    ${BOLT_SHIRT}
     Open Cart
     Go To Order Overview As New Customer
@@ -34,7 +34,7 @@ Customer Can Complete A Purchase
 Order Total Is Item Total Plus Tax
     [Documentation]    UI-CHK-002. The overview adds up the catalogue prices, charges 8% tax rounded to
     ...    the cent, and the total is item total + tax.
-    [Tags]    smoke
+    [Tags]    id:UI-CHK-002    smoke
     Add Products To Cart    ${BACKPACK}    ${FLEECE_JACKET}    ${BOLT_SHIRT}
     ${catalogue_total}=    Get Combined Price Of Products    ${BACKPACK}    ${FLEECE_JACKET}    ${BOLT_SHIRT}
     Open Cart
@@ -45,7 +45,7 @@ Order Total Is Item Total Plus Tax
 
 Checkout Requires All Customer Details
     [Documentation]    UI-CHK-003. Each required field of the customer form is validated with its own message.
-    [Tags]    negative
+    [Tags]    id:UI-CHK-003    negative
     [Setup]    Open Checkout With One Product
     [Template]    Checkout Should Reject Missing Details
     ${EMPTY}    Smith    SW1A 1AA    Error: First Name is required
@@ -55,7 +55,7 @@ Checkout Requires All Customer Details
 Problem User Can Enter Their Last Name At Checkout
     [Documentation]    UI-CHK-901. KNOWN BUG (BUG-004): for problem_user typing in the Last Name field changes the
     ...    First Name field instead, so checkout cannot continue.
-    [Tags]    known-bug    issue-4
+    [Tags]    id:UI-CHK-901    known-bug    issue-4
     [Setup]    Open Checkout With One Product    ${PROBLEM_USER}
     ${customer}=    Generate Checkout Customer
     Enter Customer    ${customer}

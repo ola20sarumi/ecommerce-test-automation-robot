@@ -38,6 +38,9 @@ jobs:
       - name: Robocop format check
         run: robocop format --check --diff
 
+      - name: Test-ID tags match documentation and test plan
+        run: python tools/check_test_ids.py
+
       - name: Test files contain no locators or raw HTTP calls
         run: |
           if grep -rnE 'data-test|css=|xpath=|\bid=|On Session|https?://' tests/; then

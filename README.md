@@ -87,6 +87,7 @@ The full strategy is in [`docs/TEST_PLAN.md`](docs/TEST_PLAN.md). This is the sh
 | `ui` / `api` | Layer; exactly one per test | Running one layer |
 | `negative` | Invalid input or unauthorised action | Reporting |
 | `known-bug` | Asserts the **correct** behaviour of a documented defect | Reported as **SKIP** with the real failure message (`--skiponfailure known-bug`); excluded from smoke |
+| `id:<test ID>` | The test's ID from the test plan, e.g. `id:UI-CHK-002`; exactly one per test | Running one test: `--include id:UI-CHK-002`; traceability in the report's tag statistics |
 | `issue-<n>` | Links a `known-bug` test to its GitHub issue | Shown as a link in the report's tag statistics (`--tagstatlink` in the regression workflow) |
 | `login`, `inventory`, `cart`, `checkout`, `auth`, `booking`, `validation` | Feature area | Running one area while developing |
 
@@ -143,6 +144,7 @@ ecommerce-test-automation-robot/
 ├── requirements.txt               # pinned dependencies
 ├── requirements-dev.txt           # adds pre-commit for local development
 ├── .pre-commit-config.yaml        # Robocop format + check before each commit
+├── tools/check_test_ids.py        # test-ID tags vs documentation vs test plan
 └── pyproject.toml                 # Robocop lint + format configuration
 ```
 
@@ -205,6 +207,7 @@ robot -V config/test.py --include smoke --exclude known-bug --outputdir results 
 robot -V config/test.py --include api --outputdir results tests                         # API only
 robot -V config/test.py --include uiANDnegative --outputdir results tests               # UI negative tests
 robot -V config/test.py --include known-bug --outputdir results tests                   # reproduce all known bugs
+robot -V config/dev.py --include id:UI-CHK-002 --outputdir results tests                 # one test by its ID
 ```
 
 ### In parallel with Pabot
@@ -401,7 +404,7 @@ Splitting at test level (`--testlevelsplit`) is possible because every test is i
 
 | Workflow | Trigger | What it does |
 |---|---|---|
-| [`smoke.yml`](.github/workflows/smoke.yml) | Every push and pull request, manual | 1. **Lint job:** `robocop check`, `robocop format --check`, and a check that test files contain no locators or HTTP calls. 2. **Smoke job:** headless Chromium, `--include smoke --exclude known-bug`, job summary, results uploaded as an artifact (14 days) |
+| [`smoke.yml`](.github/workflows/smoke.yml) | Every push and pull request, manual | 1. **Lint job:** `robocop check`, `robocop format --check`, the test-ID check, and a check that test files contain no locators or HTTP calls. 2. **Smoke job:** headless Chromium, `--include smoke --exclude known-bug`, job summary, results uploaded as an artifact (14 days) |
 | [`docker.yml`](.github/workflows/docker.yml) | Changes to `Dockerfile`, `.dockerignore`, `requirements.txt` or the workflow itself; manual | Builds the image and runs the smoke suite inside the container, so the Docker instructions below stay true |
 | [`regression.yml`](.github/workflows/regression.yml) | Nightly at 02:00 UTC, manual (choose environment, browser and number of processes) | Full suite with Pabot, `--skiponfailure known-bug`, job summary, results artifact (30 days), report published to **GitHub Pages** |
 
@@ -421,7 +424,7 @@ robocop format --check --diff    # formatting check, as in CI
 robocop format                   # apply formatting
 ```
 
-**Pre-commit hook** (optional): runs `robocop format` and `robocop check` on the staged `.robot` and `.resource` files before each commit, so lint problems are caught before CI sees them.
+**Pre-commit hook** (optional): runs `robocop format` and `robocop check` on the staged `.robot` and `.resource` files, and the test-ID check, before each commit, so lint problems are caught before CI sees them.
 
 ```bash
 pip install -r requirements-dev.txt
@@ -437,4 +440,4 @@ Rules are in `pyproject.toml`:
 - `Sleep` is forbidden.
 - At most 10 keyword calls per test.
 
-Every test's documentation starts with its ID from the [test case inventory](docs/TEST_PLAN.md#7-test-case-inventory), e.g. `UI-CHK-002.`, so results trace back to the test plan.
+Every test's documentation starts with its ID from the [test case inventory](docs/TEST_PLAN.md#7-test-case-inventory), e.g. `UI-CHK-002.`, and the test carries the same ID as a tag, `id:UI-CHK-002`, so results trace back to the test plan. `python tools/check_test_ids.py` (run in CI and by the pre-commit hook) fails if a tag and its documentation disagree, if an ID is used twice, or if the IDs differ from the test plan inventory.

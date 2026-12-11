@@ -20,6 +20,15 @@ Test Tags         ui    login    regression    negative
 *** Test Cases ***
 Invalid Login With ${username} And ${password}
     [Documentation]    Template test; DataDriver replaces it with one test per CSV row.
+    ...    The id: tags list every row so that ``--include id:<ID>`` keeps this template;
+    ...    DataDriver then gives each generated test only its own ID (handle_template_tags=UnsetTags).
+    [Tags]    id:UI-LOGIN-101
+    ...       id:UI-LOGIN-102
+    ...       id:UI-LOGIN-103
+    ...       id:UI-LOGIN-104
+    ...       id:UI-LOGIN-105
+    ...       id:UI-LOGIN-106
+    ...       id:UI-LOGIN-107
     ${username}    ${password}    ${expected_error}
 
 

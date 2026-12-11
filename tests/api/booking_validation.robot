@@ -20,6 +20,22 @@ Test Tags         api    validation    regression    negative
 *** Test Cases ***
 Booking With ${field} Set To ${value}
     [Documentation]    Template test; DataDriver replaces it with one test per CSV row.
+    ...    The id: tags list every row so that ``--include id:<ID>`` keeps this template;
+    ...    DataDriver then gives each generated test only its own ID (handle_template_tags=UnsetTags).
+    [Tags]    id:API-VAL-001
+    ...       id:API-VAL-002
+    ...       id:API-VAL-003
+    ...       id:API-VAL-004
+    ...       id:API-VAL-005
+    ...       id:API-VAL-006
+    ...       id:API-VAL-007
+    ...       id:API-VAL-008
+    ...       id:API-VAL-009
+    ...       id:API-VAL-010
+    ...       id:API-VAL-011
+    ...       id:API-VAL-012
+    ...       id:API-VAL-013
+    ...       id:API-VAL-014
     ${field}    ${value}    ${expected_status}
 
 

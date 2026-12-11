@@ -21,37 +21,41 @@ ${ONESIE}        Sauce Labs Onesie
 *** Test Cases ***
 Adding A Product Shows It On The Cart Badge
     [Documentation]    UI-CART-001. After adding one product the cart icon shows 1.
-    [Tags]    smoke
+    [Tags]    id:UI-CART-001    smoke
     Cart Badge Should Not Be Shown
     Add Product To Cart    ${BACKPACK}
     Cart Badge Should Show    1
 
 Cart Badge Counts Every Added Product
     [Documentation]    UI-CART-002. The cart icon counts each product added.
+    [Tags]    id:UI-CART-002
     Add Products To Cart    ${BACKPACK}    ${BIKE_LIGHT}    ${ONESIE}
     Cart Badge Should Show    3
 
 Removing A Product Lowers The Cart Badge
     [Documentation]    UI-CART-003. Removing a product from the catalogue page lowers the count by one.
+    [Tags]    id:UI-CART-003
     Add Products To Cart    ${BACKPACK}    ${BIKE_LIGHT}
     Remove Product From Catalogue Page    ${BACKPACK}
     Cart Badge Should Show    1
 
 Removing The Last Product Hides The Cart Badge
     [Documentation]    UI-CART-004. An empty cart shows no number on the cart icon.
+    [Tags]    id:UI-CART-004
     Add Product To Cart    ${BACKPACK}
     Remove Product From Catalogue Page    ${BACKPACK}
     Cart Badge Should Not Be Shown
 
 Cart Lists Exactly The Products That Were Added
     [Documentation]    UI-CART-005. The cart page holds the added products and nothing else.
-    [Tags]    smoke
+    [Tags]    id:UI-CART-005    smoke
     Add Products To Cart    ${BACKPACK}    ${ONESIE}
     Open Cart
     Cart Should Contain Exactly    ${BACKPACK}    ${ONESIE}
 
 Product Can Be Removed On The Cart Page
     [Documentation]    UI-CART-006. Removing a product on the cart page updates both the list and the badge.
+    [Tags]    id:UI-CART-006
     Add Products To Cart    ${BACKPACK}    ${BIKE_LIGHT}
     Open Cart
     Remove Product From Cart Page    ${BIKE_LIGHT}
@@ -61,7 +65,7 @@ Product Can Be Removed On The Cart Page
 Problem User Can Add Every Product To The Cart
     [Documentation]    UI-CART-901. KNOWN BUG (BUG-003): for problem_user some "Add to cart" buttons do nothing,
     ...    so the cart ends up with fewer products than were added.
-    [Tags]    known-bug    issue-3
+    [Tags]    id:UI-CART-901    known-bug    issue-3
     [Setup]    Open Shop As    ${PROBLEM_USER}
     Add Every Product To Cart
     Cart Badge Should Show    6

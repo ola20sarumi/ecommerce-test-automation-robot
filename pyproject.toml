@@ -22,4 +22,6 @@ configure = [
 ]
 
 [tool.robocop.format]
-configure = ["SplitTooLongLine.line_length=120"]
+# Keep tag case so test-ID tags read like the IDs in the test plan (id:UI-CHK-002);
+# all other tags are lowercase by convention.
+configure = ["SplitTooLongLine.line_length=120", "NormalizeTags.normalize_case=False"]

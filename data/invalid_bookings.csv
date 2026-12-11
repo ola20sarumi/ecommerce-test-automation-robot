@@ -1,15 +1,15 @@
 *** Test Cases ***,${field},${value},${expected_status},[Tags],[Documentation]
-Booking Without First Name Is Rejected,firstname,<missing>,400,"known-bug,issue-5",API-VAL-001. KNOWN BUG (BUG-005): the API answers 500 instead of 400.
-Booking Without Last Name Is Rejected,lastname,<missing>,400,"known-bug,issue-5",API-VAL-002. KNOWN BUG (BUG-005): the API answers 500 instead of 400.
-Booking Without Total Price Is Rejected,totalprice,<missing>,400,"known-bug,issue-5",API-VAL-003. KNOWN BUG (BUG-005): the API answers 500 instead of 400.
-Booking Without Deposit Flag Is Rejected,depositpaid,<missing>,400,"known-bug,issue-5",API-VAL-004. KNOWN BUG (BUG-005): the API answers 500 instead of 400.
-Booking Without Booking Dates Is Rejected,bookingdates,<missing>,400,"known-bug,issue-5",API-VAL-005. KNOWN BUG (BUG-005): the API answers 500 instead of 400.
-Booking Without Check-In Date Is Rejected,bookingdates.checkin,<missing>,400,"known-bug,issue-5",API-VAL-006. KNOWN BUG (BUG-005): the API answers 500 instead of 400.
-Booking Without Check-Out Date Is Rejected,bookingdates.checkout,<missing>,400,"known-bug,issue-5",API-VAL-007. KNOWN BUG (BUG-005): the API answers 500 instead of 400.
-Booking With Text Total Price Is Rejected,totalprice,abc,400,"known-bug,issue-6",API-VAL-008. KNOWN BUG (BUG-006): accepted with 200 and stored as null.
-Booking With Text Deposit Flag Is Rejected,depositpaid,yes,400,"known-bug,issue-6",API-VAL-009. KNOWN BUG (BUG-006): accepted with 200 and coerced to true.
-Booking With Badly Formatted Date Is Rejected,bookingdates.checkin,31/12/2027,400,"known-bug,issue-6",API-VAL-010. KNOWN BUG (BUG-006): accepted with 200.
-Booking With Negative Total Price Is Rejected,totalprice,${-1},400,"known-bug,issue-7",API-VAL-011. Boundary below 0. KNOWN BUG (BUG-007): accepted with 200.
-Booking With Zero Total Price Is Accepted,totalprice,${0},200,,API-VAL-012. Boundary value 0 is a valid price.
-Booking With Total Price Of One Is Accepted,totalprice,${1},200,,API-VAL-013. Boundary value just above 0 is a valid price.
-Booking With Check-Out Before Check-In Is Rejected,bookingdates.checkout,<before-checkin>,400,"known-bug,issue-7",API-VAL-014. KNOWN BUG (BUG-007): accepted with 200.
+Booking Without First Name Is Rejected,firstname,<missing>,400,"id:API-VAL-001,known-bug,issue-5",API-VAL-001. KNOWN BUG (BUG-005): the API answers 500 instead of 400.
+Booking Without Last Name Is Rejected,lastname,<missing>,400,"id:API-VAL-002,known-bug,issue-5",API-VAL-002. KNOWN BUG (BUG-005): the API answers 500 instead of 400.
+Booking Without Total Price Is Rejected,totalprice,<missing>,400,"id:API-VAL-003,known-bug,issue-5",API-VAL-003. KNOWN BUG (BUG-005): the API answers 500 instead of 400.
+Booking Without Deposit Flag Is Rejected,depositpaid,<missing>,400,"id:API-VAL-004,known-bug,issue-5",API-VAL-004. KNOWN BUG (BUG-005): the API answers 500 instead of 400.
+Booking Without Booking Dates Is Rejected,bookingdates,<missing>,400,"id:API-VAL-005,known-bug,issue-5",API-VAL-005. KNOWN BUG (BUG-005): the API answers 500 instead of 400.
+Booking Without Check-In Date Is Rejected,bookingdates.checkin,<missing>,400,"id:API-VAL-006,known-bug,issue-5",API-VAL-006. KNOWN BUG (BUG-005): the API answers 500 instead of 400.
+Booking Without Check-Out Date Is Rejected,bookingdates.checkout,<missing>,400,"id:API-VAL-007,known-bug,issue-5",API-VAL-007. KNOWN BUG (BUG-005): the API answers 500 instead of 400.
+Booking With Text Total Price Is Rejected,totalprice,abc,400,"id:API-VAL-008,known-bug,issue-6",API-VAL-008. KNOWN BUG (BUG-006): accepted with 200 and stored as null.
+Booking With Text Deposit Flag Is Rejected,depositpaid,yes,400,"id:API-VAL-009,known-bug,issue-6",API-VAL-009. KNOWN BUG (BUG-006): accepted with 200 and coerced to true.
+Booking With Badly Formatted Date Is Rejected,bookingdates.checkin,31/12/2027,400,"id:API-VAL-010,known-bug,issue-6",API-VAL-010. KNOWN BUG (BUG-006): accepted with 200.
+Booking With Negative Total Price Is Rejected,totalprice,${-1},400,"id:API-VAL-011,known-bug,issue-7",API-VAL-011. Boundary below 0. KNOWN BUG (BUG-007): accepted with 200.
+Booking With Zero Total Price Is Accepted,totalprice,${0},200,id:API-VAL-012,API-VAL-012. Boundary value 0 is a valid price.
+Booking With Total Price Of One Is Accepted,totalprice,${1},200,id:API-VAL-013,API-VAL-013. Boundary value just above 0 is a valid price.
+Booking With Check-Out Before Check-In Is Rejected,bookingdates.checkout,<before-checkin>,400,"id:API-VAL-014,known-bug,issue-7",API-VAL-014. KNOWN BUG (BUG-007): accepted with 200.

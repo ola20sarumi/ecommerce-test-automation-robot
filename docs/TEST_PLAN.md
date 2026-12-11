@@ -173,6 +173,7 @@ Likelihood and impact are scored 1 (low) to 3 (high). **Risk score = L × I.** P
 | `ui` / `api` | Layer; exactly one per test | Running one layer: `--include api` |
 | `negative` | Invalid input or unauthorised action | Reporting the share of negative coverage |
 | `known-bug` | Asserts the **correct** behaviour of a known, documented defect | Regression: `--skiponfailure known-bug` (shows SKIP + reason). Smoke: excluded |
+| `id:<test ID>` | The test's ID from §7, e.g. `id:UI-CHK-002`; exactly one per test, checked against the documentation and §7 by `tools/check_test_ids.py` | Running one test: `--include id:UI-CHK-002`; per-ID results in the report's tag statistics |
 | `issue-<n>` | GitHub issue tracking the defect; every `known-bug` test has one | Regression: `--tagstatlink` links it from the report |
 | Feature tags: `login`, `inventory`, `cart`, `checkout`, `auth`, `booking`, `validation` | Functional area | Running one area during development |
 
