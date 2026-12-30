@@ -588,7 +588,7 @@ Full write-ups (steps, expected and actual results) are in the README section "B
 | Execution time — sequential | Wall-clock of `robot` full run | CI log / README table | Baseline: 119.2 s local (87 tests); 31.8 s CI (measured with 65 tests) |
 | Execution time — parallel | Wall-clock of `pabot --processes 4` | CI log / README table | ≥ 40% faster than sequential. **Met:** 42.8 s local (−64%, 87 tests); 18.6 s CI (−42%, measured with 65 tests) |
 | Smoke duration | Wall-clock of `smoke.yml` job | GitHub Actions | < 3 min |
-| Flaky rate | Tests that changed result between two consecutive nightly runs with no code change | Comparing nightly `output.xml` (rebot) | 0; any flaky test gets a `flaky` tag + issue within 1 day |
+| Flaky rate | Tests that changed result between two consecutive nightly runs with no code change | "Flaky tests" section of the regression job summary (`tools/compare_results.py`) | 0; any flaky test gets a `flaky` tag + issue within 1 day |
 | Known-defect count | Tests reporting SKIP via `known-bug` | `report.html` tag statistics | Matches open BUG-nnn issues |
 | Coverage by risk | % of P1 / P2 / P3 tests implemented | §7 inventory | P1 100%, P2 100%, P3 ≥ 80% |
 | Requirement coverage | Features in §4 with ≥ 1 passing positive and ≥ 1 negative test | Tag statistics (`login`, `cart`, …) | 100% |

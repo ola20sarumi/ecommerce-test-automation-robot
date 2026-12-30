@@ -120,6 +120,7 @@ flowchart LR
 | `requirements.txt` | Pinned Python dependencies |
 | `tools/check_test_ids.py` | Checks that each test's `id:` tag matches its documentation ID and the test plan inventory (CI lint job, pre-commit) |
 | `tools/write_job_summary.py` | Job summary for the smoke and regression workflows: totals, failed tests with ID and message, links to the results artifact and the published report |
+| `tools/compare_results.py` | Compares a regression run with the previous nightly: changed results count as flaky if both runs used the same commit; also lists missing tests |
 | `requirements-dev.txt`, `.pre-commit-config.yaml` | Optional pre-commit hook: Robocop format and check on staged files |
 | `pyproject.toml` | Robocop lint and format configuration |
 | `docs/` | This plan and the test plan |

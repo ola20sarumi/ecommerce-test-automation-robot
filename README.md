@@ -154,6 +154,7 @@ ecommerce-test-automation-robot/
 ├── .pre-commit-config.yaml        # Robocop format + check before each commit
 ├── tools/check_test_ids.py        # test-ID tags vs documentation vs test plan
 ├── tools/write_job_summary.py     # CI job summary: totals, failed tests, links to results
+├── tools/compare_results.py       # flaky tests: compares a run with the previous nightly
 └── pyproject.toml                 # Robocop lint + format configuration
 ```
 
@@ -587,7 +588,7 @@ The 4-process time is the median of 3 runs (41.2 to 43.3 s); the others are one 
 |---|---|---|
 | [`smoke.yml`](.github/workflows/smoke.yml) | Every push and pull request, manual | 1. **Lint job:** `robocop check`, `robocop format --check`, the test-ID check, and a check that test files contain no locators or HTTP calls. 2. **Smoke job:** headless Chromium, `--include smoke --exclude known-bug`, results uploaded as an artifact (14 days), job summary with any failed tests and a link to the results |
 | [`docker.yml`](.github/workflows/docker.yml) | Changes to `Dockerfile`, `.dockerignore`, `requirements.txt` or the workflow itself; manual | Builds the image and runs the smoke suite inside the container, so the Docker instructions below stay true |
-| [`regression.yml`](.github/workflows/regression.yml) | Nightly at 02:00 UTC, manual (choose environment, browser and number of processes) | Full suite with Pabot, `--skiponfailure known-bug`, results artifact (30 days), report published to **GitHub Pages**, job summary with any failed tests and links to the results and the report |
+| [`regression.yml`](.github/workflows/regression.yml) | Nightly at 02:00 UTC, manual (choose environment, browser and number of processes) | Full suite with Pabot, `--skiponfailure known-bug`, results artifact (30 days), report published to **GitHub Pages**, job summary with any failed tests, links to the results and the report, and the flaky tests found by comparing with the previous nightly run |
 
 [Dependabot](.github/dependabot.yml) opens weekly update pull requests for the Python packages and GitHub Actions. Minor and patch updates are grouped; each major update gets its own pull request. The smoke workflow runs on each one.
 

@@ -40,6 +40,9 @@ jobs:
     name: Full regression (Pabot)
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read # download the previous nightly results
     env:
       SAUCE_PASSWORD: ${{ secrets.SAUCE_PASSWORD }}
       BOOKER_USERNAME: ${{ secrets.BOOKER_USERNAME }}
@@ -100,6 +103,30 @@ jobs:
           --artifact-url "$ARTIFACT_URL"
           --report-url "$REPORT_URL"
           >> "$GITHUB_STEP_SUMMARY"
+
+      # Nightly runs use the default browser and environment, so only runs with the
+      # same settings are compared. The newest nightly that has results is used.
+      # A problem here must not fail the run: the tests themselves are done.
+      - name: Compare with the previous nightly run
+        if: ${{ !cancelled() && env.TEST_BROWSER == 'chromium' && env.TEST_ENV == 'test' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run list --workflow regression.yml --branch main --event schedule --status completed \
+            --limit 6 --json databaseId,headSha,url \
+            --jq ".[] | select(.databaseId != $GITHUB_RUN_ID) | [.databaseId, .headSha, .url] | @tsv" > nightly-runs.tsv
+          while IFS=$'\t' read -r id sha url; do
+            gh run download "$id" --pattern 'regression-results-*' --dir "previous/$id" || continue
+            previous=$(find "previous/$id" -maxdepth 2 -name output.xml)
+            [ -n "$previous" ] || continue
+            same_code=""
+            if [ "$sha" = "$GITHUB_SHA" ]; then same_code="--same-code"; fi
+            python tools/compare_results.py results/output.xml "$previous" $same_code --previous-url "$url" \
+              >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          done < nightly-runs.tsv
+          echo "No earlier nightly results to compare with." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Build report site
         if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
