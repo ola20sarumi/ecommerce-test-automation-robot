@@ -399,7 +399,7 @@ Expected results follow the API documentation for `GET /booking`: *"Return booki
 |---|---|---|
 | EN-1 | Robocop lint and format checks pass | `lint` job in `smoke.yml` |
 | EN-2 | Dependencies install and `rfbrowser init` succeeds | CI setup steps |
-| EN-3 | SauceDemo login page responds | UI Test Setup (`Login Page Should Be Displayed`) |
+| EN-3 | SauceDemo login page responds | UI Test Setup (`Login Page Should Be Displayed` in the login suites, `Products Page Should Be Displayed` in the others) |
 | EN-4 | restful-booker responds to `GET /ping` with 201 | API Suite Setup (API-HEALTH-001) |
 | EN-5 | Test data sources exist (CSV files, Faker) | DataDriver import |
 

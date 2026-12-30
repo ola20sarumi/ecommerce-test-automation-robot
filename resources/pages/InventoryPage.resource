@@ -5,6 +5,7 @@ Library          Browser
 
 
 *** Variables ***
+${INVENTORY_PATH}          /inventory.html
 ${INVENTORY_TITLE}         [data-test="title"]
 ${INVENTORY_ITEM}          [data-test="inventory-item"]
 ${INVENTORY_ITEM_NAME}     [data-test="inventory-item-name"]

@@ -9,6 +9,7 @@ ${LOGIN_USERNAME_INPUT}    [data-test="username"]
 ${LOGIN_PASSWORD_INPUT}    [data-test="password"]
 ${LOGIN_BUTTON}            [data-test="login-button"]
 ${LOGIN_ERROR_MESSAGE}     [data-test="error"]
+${SESSION_COOKIE}          session-username
 
 
 *** Keywords ***
@@ -23,6 +24,13 @@ Log In As
     Fill Text    ${LOGIN_USERNAME_INPUT}    ${username}
     Fill Secret    ${LOGIN_PASSWORD_INPUT}    $password
     Click    ${LOGIN_BUTTON}
+
+Set Session Cookie For
+    [Documentation]    Logs in without the form: sets the cookie SauceDemo itself sets after a
+    ...    successful login. Needs an open context; call it before opening a page.
+    ...    The shop does not check the password or a locked account this way.
+    [Arguments]    ${username}
+    Add Cookie    ${SESSION_COOKIE}    ${username}    url=${BASE_URL}
 
 Log In And Measure Duration
     [Documentation]    Logs in, waits for the product catalogue and returns the elapsed seconds.

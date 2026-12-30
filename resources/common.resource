@@ -52,10 +52,13 @@ Open Fresh Shop Page
     Login Page Should Be Displayed
 
 Open Shop As
-    [Documentation]    Test Setup: opens a fresh context and logs in as the given user.
+    [Documentation]    Test Setup: opens the catalogue in a fresh context, already logged in as the
+    ...    given user. Sets the session cookie instead of using the login form, which only the
+    ...    login suites need to exercise.
     [Arguments]    ${username}
-    Open Fresh Shop Page
-    Log In As    ${username}
+    New Context    viewport=${VIEWPORT}
+    Set Session Cookie For    ${username}
+    New Page    ${BASE_URL}${INVENTORY_PATH}
     Products Page Should Be Displayed
 
 Close Test Context
