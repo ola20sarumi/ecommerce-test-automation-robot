@@ -211,9 +211,9 @@ Format: Context → Decision → Consequences. Status for all: **Accepted** (202
 - **Decision:** Use Pabot with suite-level splitting and 4 processes in CI.
 - **Consequences:**
   - ➕ Close to linear speed-up, because the tests are independent (principle 4).
-  - ➖ DataDriver suites can't be safely split at test level, which is why suite-level splitting was chosen.
+  - ➖ The longest suite caps the gain. Test-level splitting was measured in backlog B-12 and rejected: it works with DataDriver, but starting a process and a browser per test makes it much slower (112 s against 43 s).
   - ➖ Pabot starts its workers with the `robot` command on `PATH`, so the virtual environment must be activated.
-  - Measured (README timing table): 4 processes give a 1.72× speed-up locally (49.9 s → 29.0 s) and 1.71× in CI (31.8 s → 18.6 s).
+  - Measured (README timing table): 4 processes give a 2.79× speed-up locally (119.2 s → 42.8 s, 87 tests). CI was last measured with 65 tests: 1.71× (31.8 s → 18.6 s).
   - ➖ The suite teardown runs once per process. That's acceptable because clean-up only touches resources the same process created.
 
 ### ADR-004 — Python variable files plus environment variables, not `.env`

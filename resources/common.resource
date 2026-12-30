@@ -20,6 +20,9 @@ ${BROWSER}                    chromium
 ${HEADLESS}                   ${TRUE}
 ${TIMEOUT}                    10s
 ${SLOW_LOGIN_LIMIT}           15
+# For known-bug tests where the shop never responds: the step runs entirely in the browser, so
+# waiting the full ${TIMEOUT} would only make the longest suites, and so the parallel run, slower.
+${NO_RESPONSE_TIMEOUT}        5s
 ${VIEWPORT}                   {'width': 1366, 'height': 768}
 
 ${STANDARD_USER}              standard_user

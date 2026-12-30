@@ -85,5 +85,6 @@ Error User Can Remove A Product On The Catalogue Page
     [Setup]    Open Shop As    ${ERROR_USER}
     Add Product To Cart    ${BACKPACK}
     Cart Badge Should Show    1
+    Set Browser Timeout    ${NO_RESPONSE_TIMEOUT}    scope=Test
     Remove Product From Catalogue Page    ${BACKPACK}
     Cart Badge Should Not Be Shown

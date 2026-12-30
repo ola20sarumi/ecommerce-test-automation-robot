@@ -111,6 +111,7 @@ Error User Cannot Continue Without A Last Name
     ...    Last Name and goes on to the order overview instead of showing the required-field error.
     [Tags]    id:UI-CHK-903    known-bug    issue-14
     [Setup]    Open Checkout With One Product    ${ERROR_USER}
+    Set Browser Timeout    ${NO_RESPONSE_TIMEOUT}    scope=Test
     Checkout Should Reject Missing Details    Jane    ${EMPTY}    SW1A 1AA    Error: Last Name is required
 
 Error User Can Finish An Order
@@ -121,6 +122,7 @@ Error User Can Finish An Order
     Add Product To Cart    ${BACKPACK}
     Open Cart
     Go To Order Overview As New Customer
+    Set Browser Timeout    ${NO_RESPONSE_TIMEOUT}    scope=Test
     Finish Order
     Order Confirmation Should Be Displayed
 

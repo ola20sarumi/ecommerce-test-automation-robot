@@ -34,7 +34,7 @@ Each item is sized to fit in one or a few focused commits.
 | ID | Item | Why | Size | Status |
 |---|---|---|:-:|:-:|
 | B-11 | Log in by setting the session cookie for tests that aren't about login | Skips the login form in most UI tests. Measured saving is about 0.1 s per test (median 0.69 s → 0.59 s), not the 1 s first estimated: the form itself is fast, and most of the setup is loading the page | M | ☑ |
-| B-12 | Split tests across processes individually (Pabot `--testlevelsplit`), with DataDriver working through PabotLib | Lifts the ~1.7× speed-up limit caused by uneven suites; update the README timing table | M | ☐ |
+| B-12 | Lift the ~1.7× speed-up limit caused by uneven suites. Planned as Pabot `--testlevelsplit`; done by shortening the dead waits in the longest suites instead | `--testlevelsplit` works with DataDriver but was slower when measured (112 s against 43 s). The shorter waits give 2.79× with 4 processes; see the README timing table | M | ☑ |
 | B-13 | Track flaky tests: compare consecutive nightly results and post a summary to the job page | Implements the flaky-rate metric from TEST_PLAN §12 | M | ☐ |
 | B-14 | Weekly cross-browser run of Chromium, Firefox and WebKit in parallel | Uses the existing `browser` input without slowing the push pipeline | S | ☐ |
 

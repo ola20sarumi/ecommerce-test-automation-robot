@@ -561,24 +561,23 @@ Also seen for `visual_user`, but not tested functionally: the cart icon and the 
 
 ## Execution time: sequential vs parallel
 
-Measured on 2026-12-09: full suite of 65 tests, headless Chromium, `-V config/test.py --skiponfailure known-bug`. Every run ended with 47 passed, 0 failed and 18 skipped (known bugs).
+Measured on 2026-12-30: full suite of 87 tests, headless Chromium, `-V config/test.py --skiponfailure known-bug`, on an AMD Ryzen 5 4600H (6 cores / 12 threads) with Windows 11. Every run ended with 56 passed, 0 failed and 31 skipped (known bugs).
 
-| Run | Command | Environment | Wall-clock time | Speed-up |
-|---|---|---|---|---|
-| Sequential | `robot …` | Local: AMD Ryzen 5 4600H (6 cores / 12 threads), Windows 11 | 49.9 s | 1.00× |
-| Parallel, 2 processes | `pabot --processes 2 …` | Local | 42.5 s | 1.17× |
-| Parallel, 4 processes | `pabot --processes 4 …` | Local | 29.0 s | 1.72× |
-| Sequential | `pabot --processes 1 …` | GitHub Actions `ubuntu-latest` | 31.8 s | 1.00× |
-| Parallel, 4 processes | `pabot --processes 4 …` | GitHub Actions `ubuntu-latest` | 18.6 s | 1.71× |
+| Run | Command | Wall-clock time | Speed-up |
+|---|---|---|---|
+| Sequential | `pabot --processes 1 …` | 119.2 s | 1.00× |
+| Parallel, 2 processes | `pabot --processes 2 …` | 65.6 s | 1.82× |
+| **Parallel, 4 processes** | `pabot --processes 4 …` | **42.8 s** | **2.79×** |
+| Parallel, 4 processes, split by test | `pabot --processes 4 --testlevelsplit …` | 112.1 s | 1.06× |
 
-Local times are the median of 3 runs. CI times are from one run each of the regression workflow (manual dispatch with `processes` = 1 and 4), using Pabot's "Elapsed time". The CI sequential figure uses Pabot with one process, so it includes Pabot's small start-up cost.
+The 4-process time is the median of 3 runs (41.2 to 43.3 s); the others are one run each. CI has not been measured again since the suite grew: with the earlier 65 tests, 4 processes took 18.6 s there against 31.8 s sequentially (1.71×).
 
-**Why the speed-up is about 1.7× and not 4×:**
-- Pabot splits by **suite**: 8 suites of uneven length. The UI suites dominate, and the longest suite caps the gain. With 2 processes the work splits badly, which is why the gain there is small.
+**What limits the speed-up:**
+- Pabot splits by **suite**, so a run can't finish before its longest suite, `checkout.robot` (about 34 s).
+- Known-bug tests where the shop never responds used to wait for the full 20 s timeout. Three of them made up a large part of the two longest suites. They now wait 5 s (`NO_RESPONSE_TIMEOUT`), which cut the 4-process run from 77 s (one run) to 43 s.
 - The tests run against public third-party sites, so network latency doesn't shrink with more processes.
-- On the 4-vCPU CI runner, the time spent inside tests rises from 30 s to 48 s when 4 browsers compete for the CPU.
 
-Splitting at test level (`--testlevelsplit`) is possible because every test is independent, but the DataDriver suites would need PabotLib integration.
+**Why not split by test?** `--testlevelsplit` gives the same results, DataDriver suites included, but almost no speed-up: it starts 74 processes instead of 10, and each one starts Python and a browser and repeats the suite setup. It also sends more health checks and logins to the public API. Don't add `--chunk`: with Pabot 5.3.0 and the DataDriver suites it ran only 55 of the 87 tests and still reported success.
 
 ---
 
